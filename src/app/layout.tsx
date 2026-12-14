@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Archivo, Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 
 import { profile } from "@/data/profile";
@@ -97,7 +98,10 @@ export default function RootLayout({ children }: { readonly children: React.Reac
 					dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
 				/>
 			</head>
-			<body>{children}</body>
+			<body>
+				{children}
+				<Analytics />
+			</body>
 		</html>
 	);
 }
