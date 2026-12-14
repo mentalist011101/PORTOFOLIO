@@ -18,7 +18,7 @@ export function Projects() {
 				<SectionHeader
 					eyebrow="Problem, approach, result"
 					title="Selected projects"
-					description="Five projects rather than twenty. Each one is written the way I would defend it: what was broken, what I tried, and what actually came out of it."
+					description="A selection rather than every repository. Each one is written the way I would defend it: what was broken, what I tried, and what actually came out of it."
 					action={
 						<Button href={profile.github} external variant="outline" size="sm">
 							All repositories

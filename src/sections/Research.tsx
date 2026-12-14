@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import { ThesisRequestForm } from "@/components/thesis/ThesisRequestForm";
-import { ArrowRight, ArrowUpRight, Sparkle } from "@/components/ui/Icons";
+import { ArrowRight, ArrowUpRight, Github, Sparkle } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tape } from "@/components/ui/Tape";
@@ -96,6 +96,21 @@ function ThesisCard() {
 				</blockquote>
 
 				<p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-soft">{thesis.summary}</p>
+
+				<div className="mt-5">
+					<p className="label-mono text-rust">Phase 1 · done</p>
+					<p className="mt-1.5 text-[0.875rem] leading-relaxed text-ink-soft">{thesis.phaseOne}</p>
+					<a
+						href={thesis.code}
+						target="_blank"
+						rel="noreferrer noopener"
+						className="mt-2 inline-flex items-center gap-1.5 text-[0.8125rem] text-ink transition-colors hover:text-rust"
+					>
+						<Github className="text-[0.95rem]" />
+						Code
+						<span className="sr-only"> for the thesis experiments</span>
+					</a>
+				</div>
 
 				<p className="mt-4 font-mono text-[0.6875rem] leading-relaxed text-ink-faint">
 					Supervised by {thesis.supervisors.join(" and ")} · {thesis.institution}

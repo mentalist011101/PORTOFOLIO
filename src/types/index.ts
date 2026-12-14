@@ -4,7 +4,8 @@ export type ProjectCategory =
 	| "Computer Vision"
 	| "NLP"
 	| "Machine Learning"
-	| "Data Science";
+	| "Data Science"
+	| "Cloud & Edge";
 
 export type ProjectStatus = "shipped" | "in-progress" | "research";
 
