@@ -45,6 +45,19 @@ export interface Article {
 	readonly image?: string;
 }
 
+export interface ClassTalk {
+	readonly id: string;
+	readonly title: string;
+	readonly date: string;
+	readonly course: string;
+	readonly supervisor: string;
+	readonly format: "Slides" | "Report";
+	readonly description: string;
+	readonly coAuthors: readonly string[];
+	readonly myPart?: string;
+	readonly url: string;
+}
+
 export interface Repository {
 	readonly id: string;
 	readonly name: string;
