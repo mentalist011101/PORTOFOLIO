@@ -7,9 +7,10 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tape } from "@/components/ui/Tape";
 import { TornEdge } from "@/components/ui/TornEdge";
 import { articles } from "@/data/articles";
+import { talks } from "@/data/talks";
 import { thesis } from "@/data/thesis";
-import { cx, formatDate } from "@/lib/utils";
-import type { Article } from "@/types";
+import { cx, formatDate, formatMonth } from "@/lib/utils";
+import type { Article, ClassTalk } from "@/types";
 
 const featured = articles.filter((article) => article.featured);
 const rest = articles.filter((article) => !article.featured);
@@ -45,11 +46,25 @@ export function Research() {
 				</div>
 
 				<Reveal className="mt-12">
-					<h3 className="label-mono text-white/45">More notes</h3>
+					<h3 className="label-mono text-white/45">Writing</h3>
 					<ul className="mt-3">
 						{rest.map((article) => (
 							<li key={article.id}>
 								<ArticleRow article={article} />
+							</li>
+						))}
+					</ul>
+				</Reveal>
+
+				<Reveal className="mt-12">
+					<h3 className="label-mono text-white/45">Class talks</h3>
+					<p className="mt-2 max-w-2xl text-[0.875rem] leading-relaxed text-white/55">
+						Talks and reports given in class during the Master&rsquo;s, with the people I gave them with. Documents in French.
+					</p>
+					<ul className="mt-3">
+						{talks.map((talk) => (
+							<li key={talk.id}>
+								<TalkRow talk={talk} />
 							</li>
 						))}
 					</ul>
@@ -208,6 +223,40 @@ function ArticleRow({ article }: { readonly article: Article }) {
 
 			<span className="flex items-center gap-2 font-mono text-[0.6875rem] text-white/45">
 				{article.readingTime} min
+				<ArrowUpRight className="text-[0.95rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+			</span>
+		</a>
+	);
+}
+
+function TalkRow({ talk }: { readonly talk: ClassTalk }) {
+	return (
+		<a
+			href={talk.url}
+			target="_blank"
+			rel="noreferrer noopener"
+			className="group grid grid-cols-1 items-baseline gap-x-6 gap-y-2 border-t border-white/12 py-5 transition-colors duration-200 hover:bg-white/5 sm:grid-cols-[7.5rem_1fr_auto] sm:px-3"
+		>
+			<span className="font-mono text-[0.6875rem] text-white/45">
+				{talk.date.length === 7 ? formatMonth(talk.date) : formatDate(talk.date)}
+			</span>
+
+			<span>
+				<span lang="fr" className="font-display text-[1.0625rem] font-bold tracking-tight text-white transition-colors group-hover:text-sun">
+					{talk.title}
+				</span>
+				<span lang="fr" className="mt-1 block font-mono text-[0.6875rem] text-white/45">
+					{talk.course} · {talk.supervisor}
+				</span>
+				<span className="mt-1.5 block text-[0.875rem] leading-relaxed text-white/55">{talk.description}</span>
+				<span className="mt-2.5 block text-[0.8125rem] leading-relaxed text-white/45">
+					With {talk.coAuthors.join(", ")}
+					{talk.myPart && <> · my part: {talk.myPart}</>}
+				</span>
+			</span>
+
+			<span className="flex items-center gap-2 font-mono text-[0.6875rem] text-white/45">
+				{talk.format} · PDF
 				<ArrowUpRight className="text-[0.95rem] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 			</span>
 		</a>
