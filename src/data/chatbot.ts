@@ -84,7 +84,7 @@ export const knowledgeBase: readonly KnowledgeEntry[] = [
 		id: "ai-engineering",
 		topic: "AI engineering, RAG and agents",
 		keywords: ["rag", "agent", "agents", "llm", "mcp", "retrieval", "engineering", "api", "production", "deploy", "vector", "embedding"],
-		answer: `He builds the serving side too. The lesson assistant is the reference project: a PDF parser for the official primary curriculum, Gemini embeddings, a PostgreSQL and pgvector store, and a generation agent behind a FastAPI service. The WhatsApp agent is the lighter counterpart — two chained models, a memory and a live search tool, reachable from a phone.`,
+		answer: `He builds the serving side too. The lesson assistant is the reference project: a PDF parser for the official primary curriculum, Gemini embeddings, a PostgreSQL and pgvector store, and a generation agent behind a FastAPI service. The ERP assistant for DLEC goes further: read and write tools over an Axelor ERP, exposed through an MCP server, acting with each user's own rights and asking for confirmation before any write. The WhatsApp agent is the lighter counterpart — two chained models, a memory and a live search tool, reachable from a phone.`,
 		followUps: ["Tell me about Kola", "What technologies does he use?", "What is he writing about?"],
 		link: { label: "Open the projects", href: "#projects" },
 	},

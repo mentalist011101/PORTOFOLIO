@@ -47,6 +47,67 @@ export const projects: readonly Project[] = [
 		githubUrl: "https://github.com/mentalist011101/edu-lesson-ai",
 	},
 	{
+		id: "echolens",
+		demo: false,
+		featured: true,
+		title: "EchoLens",
+		tagline: "One audio signal, read four ways: speech, emotion, sound events, speaker",
+		summary:
+			"A web platform that takes an uploaded file or a live microphone, computes the time-frequency representations of the signal, and extracts the transcription, the speaker's emotion, the sound events and the speaker's identity. Master 2 team project, defended on 9 December 2026; I was the technical lead.",
+		problem:
+			"Each of these tasks usually lives in its own notebook, with its own preprocessing and its own idea of what a confident prediction is. Put side by side in one product, they have to share an audio pipeline, answer in near real time on a CPU, and say how much their probabilities can be trusted.",
+		approach:
+			"A pure computation core (audio, features, models) shared by the Kaggle training scripts and a Flask API, so training and serving cannot drift apart. Two model families per task: CRNNs on 64-band log-Mel for the real-time profile, heads on a frozen Whisper encoder for the quality profile, every model calibrated by temperature scaling. faster-whisper for transcription. A React and TypeScript front end, a WebSocket stream that analyses the last two seconds every half-second, JSON, CSV and PDF exports, and a Docker image that runs with no GPU.",
+		result:
+			"Delivered and defended. On held-out data, macro F1 of 0.75 for emotion (six classes, CREMA-D and RAVDESS) and 0.83 for sound events (ESC-50, five folds), with calibration error reduced on every model. The weights are published on Hugging Face at pinned revisions.",
+		category: "Machine Learning",
+		status: "shipped",
+		period: "2026",
+		technologies: ["Python", "PyTorch", "Whisper", "faster-whisper", "Flask", "WebSocket", "React", "TypeScript", "Docker"],
+		githubUrl: "https://github.com/mentalist011101/TP_SIGNAL_DS",
+	},
+	{
+		id: "dlec-erp-assistant",
+		demo: false,
+		featured: true,
+		title: "ERP assistant for DLEC",
+		tagline: "An ERP deployed by script, then made usable by asking it questions",
+		summary:
+			"An Axelor ERP for DLEC, a retail business, installed and configured end to end by script; an assistant that runs it in natural language through MCP tools; and a showcase website fed by the ERP's own catalogue.",
+		problem:
+			"An ERP only pays off once the shop staff actually use it, and its screens are built for accountants, not for a salesperson asking how many bikes are left. Configured by hand, it also cannot be rebuilt the day the server has to change.",
+		approach:
+			"Axelor Open Suite and PostgreSQL in Docker, with numbered scripts that install the apps, load the reference data, the company, the initial stock and the SYSCOHADA chart of accounts, plus backup, restore and an HTTPS production setup. The assistant is a set of read and write tools over Axelor's REST API, exposed through an MCP server and a FastAPI chat app: it acts with the connected user's own Axelor session and rights, hides purchase prices and margins from the roles that must not see them, asks for confirmation before any write, and supports two-factor login. The public site is generated from a catalogue exported through a whitelist of fields, and takes orders through WhatsApp.",
+		result:
+			"The ERP installs on an empty database by script, following a written procedure. The assistant answers stock, sales and unpaid-invoice questions and runs a sale from quote to payment, tested end to end through the API. The showcase site is online; its redesign is under review.",
+		category: "AI Agents",
+		status: "in-progress",
+		period: "2026",
+		technologies: ["Axelor", "PostgreSQL", "Docker", "Python", "MCP", "FastAPI", "React", "TypeScript"],
+		githubUrl: "https://github.com/mentalist011101/AxelorERP",
+		demoUrl: "https://dlec-site-vitrine.vercel.app",
+	},
+	{
+		id: "vidp-edge",
+		demo: false,
+		featured: true,
+		title: "VidP-Edge",
+		tagline: "A video pipeline that stays useful when the network does not",
+		summary:
+			"An adaptive video pipeline between two resource-limited Edge nodes and a Cloud. Each Edge detects the language, writes subtitles and encodes 360p and 480p on site, keeps the original, and sends only what is useful. Group project for the Cloud Computing course, which I lead.",
+		problem:
+			"Shipping every raw video to the Cloud assumes a fast, reliable link. Over a throttled or broken WAN, a naive pipeline either loses data or stalls, and nobody can say afterwards which of the two happened.",
+		approach:
+			"Eleven architecture debates settled and logged before any code, each with the options set aside and why. Edge services for ingestion, transcoding, transcription with faster-whisper and a disk buffer; a FastAPI and PostgreSQL Cloud that deduplicates replayed uploads and builds the HLS playlists; a WAN throttled with tc and protected by mTLS; Prometheus, Grafana and eBPF on a separate path. Risky assumptions are tested in spikes first, and I review and merge every pull request.",
+		result:
+			"Design phase closed and documented; implementation in progress, sprint by sprint. The target is measurable: a two-minute outage with zero loss, three processing modes, and a full redeployment from a blank machine in minutes.",
+		category: "Cloud & Edge",
+		status: "in-progress",
+		period: "2026 — present",
+		technologies: ["Python", "FastAPI", "PostgreSQL", "ffmpeg", "HLS", "faster-whisper", "Docker", "Prometheus", "eBPF"],
+		githubUrl: "https://github.com/mentalist011101/vidp-edge",
+	},
+	{
 		id: "whatsapp-agent",
 		demo: false,
 		featured: true,
@@ -88,6 +149,26 @@ export const projects: readonly Project[] = [
 		image: "/images/project-ecommerce-bigquery.jpeg",
 		githubUrl:
 			"https://github.com/mentalist011101/Conception-et-optimisation-d-un-data-warehouse-analytique-e-commerce-sur-BigQuery-Sandbox-",
+	},
+	{
+		id: "lake-monoun",
+		demo: false,
+		featured: false,
+		title: "Lake Monoun",
+		tagline: "Looking for the weather that preceded a limnic eruption, and finding none",
+		summary:
+			"Forty-two years of daily weather over Lake Monoun (1983–2024) mined for the conditions that preceded the gas eruption of 15 August 1984: association rules with FP-Growth first, then gradual patterns with GRAANK.",
+		problem:
+			"The 1984 eruption is often linked to a convective overturn triggered by the weather. If that holds, a combination of extreme conditions should show up just before it — and its recurrence under a warming climate would be worth measuring.",
+		approach:
+			"Daily NASA POWER reanalysis (rainfall, minimum and maximum temperature, wind, surface pressure) turned into transactions of discretised items, with the thresholds checked against climatological percentiles. FP-Growth in Weka at several support levels, rules filtered for redundancy and for confidence above the consequent's own support, then a pre-eruption window and trend tests over the period. Three hypotheses written before the results. GRAANK then reads the same series without cutting it into items, as gradual patterns of the form “the more X, the less Y”.",
+		result:
+			"All three hypotheses rejected. No rule links two extremes, since each extreme belongs to its own season; no extreme item appears in the seven days before the eruption; and the candidate signature turns out to be an ordinary monsoon pattern, which becomes significantly rarer over the period. A clear negative result, written up in full.",
+		category: "Data Science",
+		status: "research",
+		period: "2026",
+		technologies: ["Python", "pandas", "Weka", "FP-Growth", "GRAANK", "NASA POWER", "LaTeX"],
+		githubUrl: "https://github.com/mentalist011101/monoun-limnic-eruption-mining",
 	},
 	{
 		id: "electricity-forecast-uk",

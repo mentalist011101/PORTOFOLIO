@@ -15,6 +15,9 @@ export const thesis = {
 	supervisors: ["Dr TIOGNING Lauraine", "Dr KAMENI Jaurès"],
 	institution: "ENSPY, Université de Yaoundé I",
 	defence: "August 2027",
+	phaseOne:
+		"The first three modules are written from scratch and tested: binarisation, factor extraction (GreCon, GreConD) and factor-based classifiers, checked against fcapy and PyBMF — with two discrepancies found in PyBMF's GreConD. On the Pima diabetes data, the factor classifiers reproduce Makhalova and Trnecka's 0.66 accuracy but stay below a logistic regression (0.74): with that binarisation, 24 of the 26 factors hold a single attribute, so they add no structure the attributes did not already carry. That diagnosis set the direction of the next phases.",
+	code: "https://github.com/mentalist011101/campagne1_extraction-de-facteur",
 	preview: "/research/projet-memoire-apercu.pdf",
 	cover: "/images/thesis-cover.jpg",
 } as const;
