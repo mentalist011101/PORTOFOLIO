@@ -111,7 +111,7 @@ async function readLocalized(folder: string, locale: ContentLang): Promise<reado
 	const originals = await readEntries(folder);
 	const translations = new Map<ContentLang, ReadonlyMap<string, Entry>>();
 	for (const code of LANGS) {
-		const entries = await readEntries(path.join(folder, code), true);
+		const entries = await readEntries(folder, code);
 		translations.set(code, new Map(entries.map((entry) => [entry.slug, entry])));
 	}
 
@@ -134,10 +134,11 @@ async function readLocalized(folder: string, locale: ContentLang): Promise<reado
 	});
 }
 
-async function readEntries(folder: string, optional = false): Promise<readonly Entry[]> {
-	const directory = path.join(CONTENT_DIR, folder);
+/** Les textes d'une rubrique, ou de son sous-dossier de traductions (absent : aucune traduction). */
+async function readEntries(folder: string, translations?: ContentLang): Promise<readonly Entry[]> {
+	const directory = translations === undefined ? path.join(CONTENT_DIR, folder) : path.join(CONTENT_DIR, folder, translations);
 	const names = await readdir(directory).catch((error: unknown) => {
-		if (optional) {
+		if (translations !== undefined) {
 			return [];
 		}
 		throw error;
