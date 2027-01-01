@@ -26,7 +26,7 @@ export const profile = {
 	linkedin: "https://www.linkedin.com/in/luciano-fokouo-saadie-luciano/",
 	chess: "https://www.chess.com/member/mentalist010101",
 	cv: "/cv/luciano-fokouo-saadie-cv.pdf",
-	siteUrl: "https://portofolio-drab-rho.vercel.app",
+	siteUrl: "https://portofolio-luciano-rho.vercel.app",
 } as const;
 
 // Liens absolus (`/#…`) pour que la navigation marche aussi depuis /beyond.
