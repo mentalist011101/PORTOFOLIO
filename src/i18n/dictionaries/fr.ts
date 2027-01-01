@@ -120,6 +120,7 @@ export const fr: Dictionary = {
 			"Machine Learning": "Machine learning",
 			"Data Science": "Data science",
 			"Cloud & Edge": "Cloud & Edge",
+			Automation: "Automatisation",
 		},
 	},
 	research: {

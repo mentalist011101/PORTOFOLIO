@@ -127,6 +127,7 @@ export const en = {
 			"Machine Learning": "Machine Learning",
 			"Data Science": "Data Science",
 			"Cloud & Edge": "Cloud & Edge",
+			Automation: "Automation",
 		},
 	},
 	research: {

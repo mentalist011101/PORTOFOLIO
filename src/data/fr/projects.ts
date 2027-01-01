@@ -78,6 +78,18 @@ export const projectsFr: Translations<Project, ProjectText> = {
 		result:
 			"Une boucle qui fonctionne de bout en bout, du message à la réponse sourcée, et une leçon concrète sur l'endroit où l'orchestration casse : les modèles de repli et les délais d'attente des outils comptent plus que la formulation du prompt.",
 	},
+	autoremplir: {
+		tagline: "Remplir des formulaires à partir d'un profil, selon la règle qu'un champ vide vaut mieux qu'un champ faux",
+		summary:
+			"Une extension Chrome qui remplit les formulaires de candidature, les inscriptions administratives et les Google Forms à partir d'un profil gardé uniquement dans le navigateur. Elle n'envoie jamais rien : c'est l'utilisateur qui vérifie et envoie. Construite pour mes propres candidatures, aujourd'hui en version 0.4.",
+		problem:
+			"Chaque candidature demande le même nom, la même date de naissance, la même école et le même paragraphe de motivation, avec une mise en page différente à chaque fois. Le remplissage automatique du navigateur ne connaît qu'une poignée de champs, et un outil qui se trompe est pire que rien : il met vos coordonnées dans la case du contact d'urgence, ou coche une case que vous n'avez jamais lue.",
+		approach:
+			"Pour chaque champ, l'extension lit le texte qui le décrit (libellé, attributs ARIA, texte indicatif, titre de la question Google Forms), le normalise et le compare à des mots-clés français et anglais. Des garde-fous refusent ce à quoi elle ne doit pas toucher : les champs qui concernent une autre personne, les questions ouvertes, les champs pièges, et toute valeur que le profil ne contient pas. Boutons radio, cases à cocher et listes déroulantes sont choisis grâce à des synonymes connus et vérifiés après sélection. Plusieurs profils, des réponses longues réutilisables insérées depuis le menu contextuel, et des suggestions apprises de ce que l'utilisateur tape lui-même, qui sont proposées et jamais enregistrées sans accord. Les données restent dans chrome.storage.local ; rien ne part vers un serveur.",
+		result:
+			"Une extension Manifest V3 qui fonctionne, avec une suite de tests qui remplit des pages de test locales dans Chrome sans interface et vérifie chaque champ par rapport à sa valeur attendue, lancée à chaque push par GitHub Actions. Les limites connues sont écrites : les grilles, les échelles linéaires, les questions à fichier et les formulaires intégrés depuis un autre site sont laissés de côté.",
+		period: "2026 — aujourd'hui",
+	},
 	"ecommerce-bigquery": {
 		title: "Entrepôt de données e-commerce",
 		tagline: "Modélisation dimensionnelle sous les contraintes de BigQuery Sandbox",
