@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Tape } from "@/components/ui/Tape";
-import { cx } from "@/lib/utils";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { cx, fill } from "@/lib/utils";
 import type { Inspiration } from "@/types";
 
-export function RetroTv({ channels }: { readonly channels: readonly Inspiration[] }) {
+type Labels = Dictionary["tv"];
+
+export function RetroTv({ channels, labels }: { readonly channels: readonly Inspiration[]; readonly labels: Labels }) {
 	const [index, setIndex] = useState(0);
 	const [tuning, setTuning] = useState(false);
 	const [playing, setPlaying] = useState(false);
@@ -57,7 +60,7 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 										className="absolute inset-0 h-full w-full"
 									/>
 								) : (
-									<Screen channel={channel} number={number} onPlay={() => setPlaying(true)} />
+									<Screen channel={channel} number={number} labels={labels} onPlay={() => setPlaying(true)} />
 								)}
 
 								{!playing && (
@@ -77,7 +80,7 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 							<button
 								type="button"
 								onClick={() => tune(index + 1)}
-								aria-label="Next channel"
+								aria-label={labels.nextChannel}
 								className="relative grid h-14 w-14 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,#5a524a,#2a2622)] shadow-[0_3px_6px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out-soft hover:brightness-110"
 								style={{ rotate: `${index * 45}deg` }}
 							>
@@ -102,7 +105,7 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 			</div>
 
 			<div>
-				<p className="label-mono text-ink-faint">TV guide — what&apos;s on</p>
+				<p className="label-mono text-ink-faint">{labels.guide}</p>
 				<ol className="mt-4 space-y-2">
 					{channels.map((entry, entryIndex) => (
 						<li key={entry.id}>
@@ -119,20 +122,20 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 								<span className="font-mono text-[0.75rem] text-ink-faint">{String(entryIndex + 1).padStart(2, "0")}</span>
 								<span className="min-w-0 flex-1">
 									<span className="block font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-faint">
-										{entry.topic} · {entry.kind}
+										{labels.topics[entry.topic]} · {labels.kinds[entry.kind]}
 									</span>
 									<span className="mt-1 block font-display text-[1.0625rem] font-extrabold leading-snug tracking-tight text-ink group-hover:text-rust">
 										{entry.title}
 									</span>
 									<span className="block font-editorial text-[0.9375rem] italic text-ink-soft">
 										{entry.by}
-										{entry.demo && <span className="ml-2 font-hand text-[1.1rem] font-bold not-italic text-rust">placeholder</span>}
+										{entry.demo && <span className="ml-2 font-hand text-[1.1rem] font-bold not-italic text-rust">{labels.placeholder}</span>}
 									</span>
 								</span>
 								{entryIndex === index && (
 									<span className="flex items-center gap-1.5 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-rust">
 										<span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-rust" />
-										on air
+										{labels.onAir}
 									</span>
 								)}
 							</button>
@@ -140,20 +143,17 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 					))}
 				</ol>
 
-				<div className="sticky-note on-light relative mt-8 rotate-[-1deg] bg-sun px-6 pb-5 pt-7" lang={channel.lang}>
+				<div className="sticky-note on-light relative mt-8 rotate-[-1deg] bg-sun px-6 pb-5 pt-7">
 					<Tape className="-top-3 left-8" />
-					<p className="font-hand text-[1.3rem] font-bold leading-none text-ink/60" lang="en">
-						why it stuck with me
-					</p>
+					<p className="font-hand text-[1.3rem] font-bold leading-none text-ink/60">{labels.why}</p>
 					<p className="mt-3 font-hand text-[1.45rem] font-medium leading-snug text-ink">{channel.note}</p>
 					<a
 						href={external}
 						target="_blank"
 						rel="noreferrer noopener"
 						className="mt-4 inline-flex items-center gap-1 text-[0.875rem] font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-						lang="en"
 					>
-						{channel.kind === "video" ? "Watch on YouTube" : "Open the link"}
+						{channel.kind === "video" ? labels.watch : labels.openLink}
 						<ArrowUpRight className="text-[0.95rem]" />
 					</a>
 				</div>
@@ -162,12 +162,22 @@ export function RetroTv({ channels }: { readonly channels: readonly Inspiration[
 	);
 }
 
-function Screen({ channel, number, onPlay }: { readonly channel: Inspiration; readonly number: string; readonly onPlay: () => void }) {
+function Screen({
+	channel,
+	number,
+	labels,
+	onPlay,
+}: {
+	readonly channel: Inspiration;
+	readonly number: string;
+	readonly labels: Labels;
+	readonly onPlay: () => void;
+}) {
 	if (channel.kind === "link") {
 		return (
 			<div className="absolute inset-0 flex flex-col justify-center bg-[#0b1a10] px-[9%] font-mono text-[#7dff9b] [text-shadow:0_0_6px_rgba(125,255,155,0.55)]">
 				<p className="text-[0.75rem] uppercase tracking-[0.2em] opacity-75">
-					{number} · {channel.topic}
+					{number} · {labels.topics[channel.topic]}
 				</p>
 				<p className="mt-3 text-[clamp(1rem,3.2vw,1.6rem)] font-medium leading-tight">{channel.title}</p>
 				<p className="mt-2 text-[0.875rem] opacity-80">{channel.by}</p>
@@ -177,7 +187,7 @@ function Screen({ channel, number, onPlay }: { readonly channel: Inspiration; re
 					rel="noreferrer noopener"
 					className="relative z-10 mt-6 inline-flex w-fit items-center gap-2 border border-current px-3 py-1.5 text-[0.8125rem] uppercase tracking-[0.14em] hover:bg-[#7dff9b] hover:text-[#0b1a10] hover:[text-shadow:none]"
 				>
-					Tune in
+					{labels.tuneIn}
 					<ArrowUpRight className="text-[0.9rem]" />
 				</a>
 			</div>
@@ -185,7 +195,7 @@ function Screen({ channel, number, onPlay }: { readonly channel: Inspiration; re
 	}
 
 	return (
-		<button type="button" onClick={onPlay} className="group absolute inset-0 block text-left" aria-label={`Play ${channel.title}, by ${channel.by}`}>
+		<button type="button" onClick={onPlay} className="group absolute inset-0 block text-left" aria-label={fill(labels.play, { title: channel.title, by: channel.by })}>
 			<Image
 				src={`https://i.ytimg.com/vi/${channel.youtube}/hqdefault.jpg`}
 				alt=""

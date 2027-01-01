@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
+import { defaultLocale, isLocale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import type { ChatReply } from "@/lib/chatbot";
-import { localEngine } from "@/lib/chatbot";
+import { getLocalEngine } from "@/lib/chatbot";
 
 const HF_API_URL = process.env.HUGGINGFACE_API_URL ?? "https://router.huggingface.co/v1/chat/completions";
 const HF_MODEL = process.env.HUGGINGFACE_MODEL ?? "meta-llama/Llama-3.1-8B-Instruct";
@@ -18,19 +20,20 @@ export async function POST(request: Request) {
 		return NextResponse.json({ error: "question is required" }, { status: 400 });
 	}
 
-	const grounded = await localEngine(question, []);
+	const locale = readLocale(body);
+	const grounded = await getLocalEngine(locale)(question, []);
 
 	if (HF_TOKEN === undefined || grounded.confidence < REPHRASE_CONFIDENCE_THRESHOLD) {
 		return NextResponse.json(grounded);
 	}
 
-	const rephrased = await rephraseWithHuggingFace(question, grounded.text);
+	const rephrased = await rephraseWithHuggingFace(question, grounded.text, locale);
 	const reply: ChatReply = rephrased === undefined ? grounded : { ...grounded, text: rephrased };
 
 	return NextResponse.json(reply);
 }
 
-async function rephraseWithHuggingFace(question: string, groundedAnswer: string): Promise<string | undefined> {
+async function rephraseWithHuggingFace(question: string, groundedAnswer: string, locale: Locale): Promise<string | undefined> {
 	const controller = new AbortController();
 	const timeout = setTimeout(() => controller.abort(), HF_TIMEOUT_MS);
 
@@ -43,7 +46,7 @@ async function rephraseWithHuggingFace(question: string, groundedAnswer: string)
 			},
 			body: JSON.stringify({
 				model: HF_MODEL,
-				messages: buildMessages(question, groundedAnswer),
+				messages: buildMessages(question, groundedAnswer, locale),
 				max_tokens: 220,
 				temperature: 0.3,
 			}),
@@ -63,14 +66,19 @@ async function rephraseWithHuggingFace(question: string, groundedAnswer: string)
 	}
 }
 
-function buildMessages(question: string, groundedAnswer: string): readonly { readonly role: string; readonly content: string }[] {
+function buildMessages(
+	question: string,
+	groundedAnswer: string,
+	locale: Locale,
+): readonly { readonly role: string; readonly content: string }[] {
 	return [
 		{
 			role: "system",
 			content:
 				"You rephrase a reference answer from Luciano's portfolio assistant so it directly addresses the visitor's " +
 				"question, in a natural, conversational tone. Use only facts already present in the reference answer — " +
-				"never add names, dates, numbers or claims that are not already there. Two or three sentences, no preamble.",
+				"never add names, dates, numbers or claims that are not already there. Two or three sentences, no preamble. " +
+				(locale === "fr" ? "Answer in French." : "Answer in English."),
 		},
 		{
 			role: "user",
@@ -90,6 +98,11 @@ function extractMessageContent(data: unknown): string | undefined {
 	const content = typeof message === "object" && message !== null ? (message as { content?: unknown }).content : undefined;
 
 	return typeof content === "string" && content.trim().length > 0 ? content.trim() : undefined;
+}
+
+function readLocale(body: unknown): Locale {
+	const value = typeof body === "object" && body !== null && "locale" in body ? (body as { locale: unknown }).locale : undefined;
+	return typeof value === "string" && isLocale(value) ? value : defaultLocale;
 }
 
 function readQuestion(body: unknown): string | undefined {

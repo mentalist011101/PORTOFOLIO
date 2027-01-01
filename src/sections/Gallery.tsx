@@ -3,23 +3,29 @@ import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tape } from "@/components/ui/Tape";
-import { gallery } from "@/data/gallery";
+import type { Locale } from "@/i18n/config";
+import { getGallery } from "@/i18n/data";
+import { localize } from "@/i18n/paths";
+import { getI18n } from "@/i18n/server";
 import { cx } from "@/lib/utils";
 import type { GalleryItem } from "@/types";
 
-export function Gallery() {
+export async function Gallery() {
+	const { locale, t } = await getI18n();
+	const gallery = getGallery(locale);
+
 	return (
 		<section id="gallery" className="bg-paper grid-paper py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="Screens, certificates, a campus bench"
+					eyebrow={t.gallery.eyebrow}
 					title={
 						<>
-							The work,{" "}
-							<span className="font-editorial text-[0.95em] font-normal italic">in pieces</span>
+							{t.gallery.titleStart}{" "}
+							<span className="font-editorial text-[0.95em] font-normal italic">{t.gallery.titleEnd}</span>
 						</>
 					}
-					description="The same things as above, pinned to a wall instead of written up. Some of them open the full document."
+					description={t.gallery.description}
 				/>
 
 				{/* Grille explicite plutôt que `columns` : dans un conteneur multi-colonnes,
@@ -27,7 +33,7 @@ export function Gallery() {
 				<div className="mt-14 grid grid-cols-2 items-start gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
 					{gallery.map((item, index) => (
 						<Reveal key={item.id} delay={(index % 4) * 70}>
-							<Pinned item={item} index={index} />
+							<Pinned item={item} index={index} locale={locale} />
 						</Reveal>
 					))}
 				</div>
@@ -36,7 +42,7 @@ export function Gallery() {
 	);
 }
 
-function Pinned({ item, index }: { readonly item: GalleryItem; readonly index: number }) {
+function Pinned({ item, index, locale }: { readonly item: GalleryItem; readonly index: number; readonly locale: Locale }) {
 	const body = (
 		<figure
 			className={cx(
@@ -68,7 +74,7 @@ function Pinned({ item, index }: { readonly item: GalleryItem; readonly index: n
 
 	return (
 		<a
-			href={item.href}
+			href={localize(locale, item.href)}
 			target={item.href.startsWith("#") ? undefined : "_blank"}
 			rel={item.href.startsWith("#") ? undefined : "noreferrer noopener"}
 			className="block"

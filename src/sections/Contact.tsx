@@ -3,23 +3,23 @@ import { Download, Github, HandArrow, Linkedin, Mail } from "@/components/ui/Ico
 import { Reveal } from "@/components/ui/Reveal";
 import { TornEdge } from "@/components/ui/TornEdge";
 import { profile } from "@/data/profile";
+import { getI18n } from "@/i18n/server";
 
-export function Contact() {
+export async function Contact() {
+	const { t } = await getI18n();
+
 	return (
 		<section id="contact" className="relative mt-12 bg-rust text-white sm:mt-16">
 			<TornEdge position="top" className="text-rust" />
 
 			<div className="shell py-20 text-center sm:py-24">
 				<Reveal>
-					<p className="eyebrow text-white/60">The part where you write to me</p>
+					<p className="eyebrow text-white/60">{t.contact.eyebrow}</p>
 					<h2 className="mx-auto mt-3 max-w-3xl text-[clamp(2.1rem,6vw,3.8rem)] leading-[1.02] text-white">
-						Let&rsquo;s build something
-						<br className="hidden sm:block" /> worth explaining
+						{t.contact.titleStart}
+						<br className="hidden sm:block" /> {t.contact.titleEnd}
 					</h2>
-					<p className="mx-auto mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-white/75">
-						Open to research internships, Master&rsquo;s programmes and AI engineering work. If you are reading this for a
-						lab, a scholarship jury or a team, the fastest route is an email.
-					</p>
+					<p className="mx-auto mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-white/75">{t.contact.body}</p>
 				</Reveal>
 
 				<Reveal delay={120} className="relative mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -30,7 +30,7 @@ export function Contact() {
 					</Button>
 					<Button href={profile.cv} download variant="outline-light">
 						<Download className="text-[1rem]" />
-						Download CV
+						{t.common.downloadCv}
 					</Button>
 				</Reveal>
 

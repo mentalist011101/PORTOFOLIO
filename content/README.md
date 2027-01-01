@@ -7,6 +7,35 @@ Pas d'espaces ni d'accents dans le nom du fichier.
 Chaque fichier commence par un en-tête entre deux lignes `---`, puis le texte.
 Après avoir ajouté ou modifié un fichier : commit, push, Vercel publie.
 
+## Traduire un texte (français ↔ anglais)
+
+Le site existe en français (`/fr/…`) et en anglais (`/en/…`). Un texte s'écrit une seule fois,
+dans sa langue (champ `lang`). Sa traduction est un fichier **du même nom** dans le sous-dossier
+de l'autre langue :
+
+```
+content/reflections/mon-texte.md        ← l'original, lang: fr
+content/reflections/en/mon-texte.md     ← sa traduction anglaise
+```
+
+La traduction ne redonne que les champs de texte et le corps ; la date, les thèmes, le niveau,
+la vidéo et `demo` restent ceux de l'original :
+
+```md
+---
+title: My text
+short: My text
+summary: The hook, in English.
+tldr: (vulgarisation seulement) The idea in one sentence.
+---
+
+The body, in English.
+```
+
+Sans traduction, la page de l'autre langue affiche l'original avec une note qui le signale,
+et son adresse canonique renvoie vers l'original (pas de contenu en double pour les moteurs).
+Supprimer un original ? Supprimer aussi ses traductions dans `en/` ou `fr/`.
+
 ## Réflexions — `content/reflections/`
 
 ```md

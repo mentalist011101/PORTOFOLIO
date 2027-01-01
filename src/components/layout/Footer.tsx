@@ -1,17 +1,21 @@
 import Link from "next/link";
 
 import { Mail, Node } from "@/components/ui/Icons";
-import { navigation, profile } from "@/data/profile";
+import { getNavigation, getProfile } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { cx } from "@/lib/utils";
 
-const ELSEWHERE = [
-	{ kind: "code", label: "GitHub", href: profile.github, tone: "bg-sun", rotation: "-rotate-[2deg]" },
-	{ kind: "network", label: "LinkedIn", href: profile.linkedin, tone: "bg-card border border-rule", rotation: "rotate-[1.5deg]" },
-	{ kind: "writing", label: "IREX blog", href: profile.blog, tone: "bg-kraft/70", rotation: "rotate-[2deg]" },
-	{ kind: "pdf", label: "Curriculum vitae", href: profile.cv, tone: "bg-card border border-rule", rotation: "-rotate-[1.2deg]" },
-] as const;
+export async function Footer() {
+	const { locale, t } = await getI18n();
+	const profile = getProfile(locale);
+	const navigation = getNavigation(locale);
+	const elsewhere = [
+		{ kind: t.footer.kinds.code, label: "GitHub", href: profile.github, tone: "bg-sun", rotation: "-rotate-[2deg]" },
+		{ kind: t.footer.kinds.network, label: "LinkedIn", href: profile.linkedin, tone: "bg-card border border-rule", rotation: "rotate-[1.5deg]" },
+		{ kind: t.footer.kinds.writing, label: t.footer.irexBlog, href: profile.blog, tone: "bg-kraft/70", rotation: "rotate-[2deg]" },
+		{ kind: t.footer.kinds.pdf, label: t.footer.cv, href: profile.cv, tone: "bg-card border border-rule", rotation: "-rotate-[1.2deg]" },
+	];
 
-export function Footer() {
 	return (
 		<footer className="relative border-t border-rule bg-paper paper-grain">
 			<div aria-hidden className="absolute right-0 top-0 hidden h-full w-2 bg-ember lg:block" />
@@ -36,8 +40,8 @@ export function Footer() {
 					</a>
 				</div>
 
-				<nav aria-label="Footer sections">
-					<h2 className="label-mono text-ink-faint">Sections</h2>
+				<nav aria-label={t.footer.footerSections}>
+					<h2 className="label-mono text-ink-faint">{t.footer.sections}</h2>
 					<ul className="mt-4 space-y-2.5">
 						{navigation.map((item) => (
 							<li key={item.id}>
@@ -50,9 +54,9 @@ export function Footer() {
 				</nav>
 
 				<div>
-					<h2 className="label-mono text-ink-faint">Elsewhere</h2>
+					<h2 className="label-mono text-ink-faint">{t.footer.elsewhere}</h2>
 					<ul className="mt-5 grid grid-cols-2 gap-3">
-						{ELSEWHERE.map((note) => (
+						{elsewhere.map((note) => (
 							<li key={note.label}>
 								<a
 									href={note.href}
@@ -77,7 +81,7 @@ export function Footer() {
 			<div className="border-t border-rule">
 				<div className="shell flex flex-col gap-3 py-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
 					<p>
-						© {new Date().getFullYear()} {profile.fullName}. All rights reserved.
+						© {new Date().getFullYear()} {profile.fullName}. {t.footer.rights}
 					</p>
 					<p className="font-mono">Next.js · TypeScript · Tailwind CSS</p>
 				</div>

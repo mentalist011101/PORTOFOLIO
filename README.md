@@ -9,6 +9,22 @@ npm run lint
 npm run typecheck
 ```
 
+## Français et anglais
+
+Chaque page existe en deux langues : `/fr/…` et `/en/…`. Une adresse sans langue (`/`, `/beyond`…, les anciens liens)
+est redirigée par `src/proxy.ts` : d'abord la langue choisie dans le sélecteur EN | FR (cookie `NEXT_LOCALE`, gardé un an),
+sinon celle du navigateur, sinon l'anglais.
+
+| Quoi | Où |
+| --- | --- |
+| Textes d'interface | `src/i18n/dictionaries/en.ts` et `fr.ts` — même forme, TypeScript signale un texte oublié |
+| Données (projets, parcours, expérience…) | en anglais dans `src/data/*.ts` ; le français dans `src/data/fr/*.ts`, rangé par `id`, champs de texte seulement |
+| Textes de Beyond (réflexions, vulgarisation, poèmes) | voir `content/README.md` : la traduction est un fichier du même nom dans `en/` ou `fr/` |
+| Canonical, hreflang, og:locale | `src/i18n/paths.ts` (`pageMetadata`) ; `sitemap.xml` et `robots.txt` dans `src/app/` |
+
+Un nouveau projet ajouté dans `src/data/projects.ts` s'affiche tout de suite dans les deux langues : en anglais tant que
+`src/data/fr/projects.ts` n'a pas son entrée.
+
 ## Où remplacer les placeholders
 
 Toutes les données fictives sont marquées `demo: true` et vivent dans `src/data/`. Aucun composant ne lit autre chose : modifier ces fichiers suffit, il n'y a jamais besoin de toucher au JSX.

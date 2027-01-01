@@ -3,18 +3,22 @@
 import { useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { cx, formatMonth } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { cx, fill, formatMonth } from "@/lib/utils";
 import type { RatingPoint } from "@/types";
 
 interface RatingChartProps {
 	readonly label: string;
+	readonly locale: Locale;
+	readonly labels: Dictionary["chart"];
 	readonly points: readonly RatingPoint[];
 	readonly domain: readonly [number, number];
 	readonly ticks: readonly number[];
 	readonly lineClassName?: string;
 }
 
-export function RatingChart({ label, points, domain, ticks, lineClassName = "text-rust dark:text-ember" }: RatingChartProps) {
+export function RatingChart({ label, locale, labels, points, domain, ticks, lineClassName = "text-rust dark:text-ember" }: RatingChartProps) {
 	const [active, setActive] = useState<number>();
 	const last = points.length - 1;
 
@@ -44,7 +48,7 @@ export function RatingChart({ label, points, domain, ticks, lineClassName = "tex
 	const first = points[0];
 	const end = points[last];
 	if (first === undefined || end === undefined) {
-		return <p className="py-10 text-center text-[0.8125rem] text-ink-faint">No rated games yet.</p>;
+		return <p className="py-10 text-center text-[0.8125rem] text-ink-faint">{labels.empty}</p>;
 	}
 
 	const marker = focused ?? end;
@@ -58,7 +62,7 @@ export function RatingChart({ label, points, domain, ticks, lineClassName = "tex
 					lineClassName,
 				)}
 				role="img"
-				aria-label={`${label} rating at the end of each month, from ${formatMonth(first.month)} to ${formatMonth(end.month)}. Use the left and right arrow keys to read each month.`}
+				aria-label={fill(labels.aria, { label, from: formatMonth(first.month, locale), to: formatMonth(end.month, locale) })}
 				tabIndex={0}
 				onPointerMove={onPointerMove}
 				onPointerLeave={() => setActive(undefined)}
@@ -90,11 +94,11 @@ export function RatingChart({ label, points, domain, ticks, lineClassName = "tex
 				))}
 
 				<text x={x(0)} y={HEIGHT - 4} textAnchor="start" className="fill-ink-faint font-mono text-[9px]">
-					{formatMonth(first.month)}
+					{formatMonth(first.month, locale)}
 				</text>
 				{last > 0 && (
 					<text x={x(last)} y={HEIGHT - 4} textAnchor="end" className="fill-ink-faint font-mono text-[9px]">
-						{formatMonth(end.month)}
+						{formatMonth(end.month, locale)}
 					</text>
 				)}
 
@@ -139,7 +143,7 @@ export function RatingChart({ label, points, domain, ticks, lineClassName = "tex
 				{focused !== undefined && (
 					<>
 						<span className="block font-display text-[0.9375rem] font-bold leading-none text-ink">{focused.rating}</span>
-						<span className="mt-1 block font-mono text-[0.625rem] text-ink-faint">{formatMonth(focused.month)}</span>
+						<span className="mt-1 block font-mono text-[0.625rem] text-ink-faint">{formatMonth(focused.month, locale)}</span>
 					</>
 				)}
 			</div>

@@ -1,6 +1,6 @@
 import { cx } from "@/lib/utils";
 
-export function PlaceholderStamp({ className }: { readonly className?: string }) {
+export function PlaceholderStamp({ className, label }: { readonly className?: string; readonly label: string }) {
 	return (
 		<span
 			className={cx(
@@ -8,7 +8,7 @@ export function PlaceholderStamp({ className }: { readonly className?: string })
 				className,
 			)}
 		>
-			Placeholder
+			{label}
 		</span>
 	);
 }

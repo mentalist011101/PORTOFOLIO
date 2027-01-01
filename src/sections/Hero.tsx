@@ -4,9 +4,14 @@ import { Button } from "@/components/ui/Button";
 import { ArrowDown, ArrowRight, Download } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tape } from "@/components/ui/Tape";
-import { profile } from "@/data/profile";
+import { getProfile } from "@/i18n/data";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { getI18n } from "@/i18n/server";
 
-export function Hero() {
+export async function Hero() {
+	const { locale, t } = await getI18n();
+	const profile = getProfile(locale);
+
 	return (
 		<section id="top" className="relative overflow-hidden bg-paper paper-grain pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-36">
 			<div className="shell grid items-center gap-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12">
@@ -14,7 +19,7 @@ export function Hero() {
 					<Reveal className="flex items-center gap-3">
 						<span className="label-mono text-ink-faint">{profile.schoolShort} · Yaoundé</span>
 						<span aria-hidden className="h-px w-10 bg-rule-strong" />
-						<span className="label-mono text-rust">AI · Knowledge · Reasoning</span>
+						<span className="label-mono text-rust">{t.hero.tags}</span>
 					</Reveal>
 
 					<Reveal delay={80}>
@@ -45,11 +50,11 @@ export function Hero() {
 
 					<Reveal delay={260} className="mt-9 flex flex-wrap items-center gap-3">
 						<Button href="#projects">
-							Explore my work
+							{t.hero.explore}
 							<ArrowRight className="text-[1rem] transition-transform duration-200 group-hover:translate-x-0.5" />
 						</Button>
 						<Button href="#research" variant="outline">
-							Read my research
+							{t.hero.readResearch}
 						</Button>
 						<Button
 							href={profile.cv}
@@ -58,25 +63,25 @@ export function Hero() {
 							className="border-transparent bg-transparent shadow-none hover:translate-x-0 hover:translate-y-0 hover:bg-ink/5 hover:shadow-none"
 						>
 							<Download className="text-[1rem]" />
-							Download CV
+							{t.common.downloadCv}
 						</Button>
 					</Reveal>
 
 					<Reveal delay={320} className="mt-12 hidden items-center gap-3 text-ink-faint lg:flex">
 						<ArrowDown className="text-[1rem] drift-slow" />
-						<span className="label-mono">Scroll — the story starts here</span>
+						<span className="label-mono">{t.hero.scroll}</span>
 					</Reveal>
 				</div>
 
 				<Reveal delay={160} className="relative">
-					<DeskCollage />
+					<DeskCollage t={t} portraitAlt={t.hero.portraitAlt(profile.fullName)} portrait={profile.portrait} />
 				</Reveal>
 			</div>
 		</section>
 	);
 }
 
-function DeskCollage() {
+function DeskCollage({ t, portraitAlt, portrait }: { readonly t: Dictionary; readonly portraitAlt: string; readonly portrait: string }) {
 	return (
 		<div className="relative mx-auto max-w-lg lg:max-w-none">
 			<div className="pointer-events-none absolute -inset-4 -z-10 grid-paper opacity-60 [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_78%)] sm:-inset-8" />
@@ -85,8 +90,8 @@ function DeskCollage() {
 				<figure className="relative w-full -rotate-[2deg] bg-card p-2.5 pb-10 shadow-lift sm:w-[46%]">
 					<Tape className="-top-3 left-1/2 w-20 -translate-x-1/2 rotate-[2deg]" />
 					<Image
-						src={profile.portrait}
-						alt={`${profile.fullName} on the ENSPY campus`}
+						src={portrait}
+						alt={portraitAlt}
 						width={813}
 						height={1080}
 						sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 22vw"
@@ -103,15 +108,15 @@ function DeskCollage() {
 						<Tape className="-top-3 right-6 w-16" />
 						<Image
 							src="/images/project-lesson-assistant.jpeg"
-							alt="The lesson planning assistant prototype"
+							alt={t.hero.lessonAlt}
 							width={1234}
 							height={585}
 							sizes="(max-width: 640px) 90vw, 26vw"
 							className="aspect-[16/10] w-full rounded-[2px] object-cover object-top"
 						/>
 						<figcaption className="flex items-center justify-between px-1 pb-0.5 pt-2 font-mono text-[0.625rem] text-ink-faint">
-							<span>lesson assistant</span>
-							<span className="text-rust">in progress</span>
+							<span>{t.hero.lessonCaption}</span>
+							<span className="text-rust">{t.common.inProgress}</span>
 						</figcaption>
 					</figure>
 

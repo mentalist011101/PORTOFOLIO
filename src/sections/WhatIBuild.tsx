@@ -1,17 +1,21 @@
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { skillDomains } from "@/data/skills";
+import { getSkillDomains } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { cx, padIndex } from "@/lib/utils";
 import type { SkillDomain } from "@/types";
 
-export function WhatIBuild() {
+export async function WhatIBuild() {
+	const { locale, t } = await getI18n();
+	const skillDomains = getSkillDomains(locale);
+
 	return (
 		<section id="what-i-build" className="relative bg-paper-alt grid-paper py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="The five areas I work in"
-					title="What I build"
-					description="In practice these overlap a lot. What matters to me is what the tools are used for, so each card points to the work behind it."
+					eyebrow={t.whatIBuild.eyebrow}
+					title={t.whatIBuild.title}
+					description={t.whatIBuild.description}
 				/>
 
 				<div className="mt-14 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -26,7 +30,7 @@ export function WhatIBuild() {
 								index === 4 && "md:col-span-2 lg:col-span-2 lg:translate-y-4",
 							)}
 						>
-							<DomainCard domain={domain} index={index} />
+							<DomainCard domain={domain} index={index} evidenceLabel={t.whatIBuild.evidence} />
 						</Reveal>
 					))}
 				</div>
@@ -35,7 +39,7 @@ export function WhatIBuild() {
 	);
 }
 
-function DomainCard({ domain, index }: { readonly domain: SkillDomain; readonly index: number }) {
+function DomainCard({ domain, index, evidenceLabel }: { readonly domain: SkillDomain; readonly index: number; readonly evidenceLabel: string }) {
 	const dark = domain.accent === "night" || domain.accent === "azure";
 
 	return (
@@ -76,7 +80,7 @@ function DomainCard({ domain, index }: { readonly domain: SkillDomain; readonly 
 				</ul>
 
 				<p className={cx("mt-5 border-t pt-4 font-mono text-[0.6875rem]", dark ? "border-white/15 text-white/50" : "border-rule text-ink-faint")}>
-					evidence — {domain.evidence}
+					{evidenceLabel} — {domain.evidence}
 				</p>
 			</div>
 		</article>

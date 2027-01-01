@@ -4,25 +4,30 @@ import { Button } from "@/components/ui/Button";
 import { ArrowRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { chapters } from "@/data/beyond";
+import { getChapters } from "@/i18n/data";
+import { localize } from "@/i18n/paths";
+import { getI18n } from "@/i18n/server";
 import { cx } from "@/lib/utils";
 
-export function Beyond() {
+export async function Beyond() {
+	const { locale, t } = await getI18n();
+	const chapters = getChapters(locale);
+
 	return (
 		<section id="beyond" className="bg-paper-alt py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="Off the clock"
+					eyebrow={t.beyondSection.eyebrow}
 					title={
 						<>
-							Beyond{" "}
-							<span className="font-editorial text-[0.95em] font-normal italic">the code</span>
+							{t.beyondSection.titleStart}{" "}
+							<span className="font-editorial text-[0.95em] font-normal italic">{t.beyondSection.titleEnd}</span>
 						</>
 					}
-					description="Everything above is what I build. This is the rest, in two chapters: what goes on in my head, and what I love for no reason."
+					description={t.beyondSection.description}
 					action={
-						<Button href="/beyond" variant="outline">
-							Open the notebook
+						<Button href={localize(locale, "/beyond")} variant="outline">
+							{t.beyondSection.open}
 							<ArrowRight className="text-[0.95rem]" />
 						</Button>
 					}
@@ -32,13 +37,13 @@ export function Beyond() {
 					{chapters.map((chapter, index) => (
 						<Reveal key={chapter.slug} as="li" delay={index * 80}>
 							<Link
-								href={`/beyond/${chapter.slug}`}
+								href={localize(locale, `/beyond/${chapter.slug}`)}
 								className={cx(
 									"sticky-note flex h-full min-h-52 flex-col justify-between p-7 transition-transform duration-300 ease-out-soft hover:-translate-y-1 hover:rotate-0",
 									TONES[index % TONES.length],
 								)}
 							>
-								<span className="label-mono text-ink/55">Chapter {index + 1}</span>
+								<span className="label-mono text-ink/55">{t.beyondSection.chapter(index + 1)}</span>
 								<span className="mt-6 block">
 									<span className="block font-display text-[2rem] font-extrabold leading-none tracking-tight text-ink">
 										{chapter.name}
