@@ -1,8 +1,11 @@
 import { RetroTv } from "@/components/beyond/RetroTv";
 import { Reveal } from "@/components/ui/Reveal";
-import { inspirations } from "@/data/inspirations";
+import { getInspirations } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 
-export function Inspirations() {
+export async function Inspirations() {
+	const { locale, t } = await getI18n();
+
 	return (
 		<section
 			id="inspirations"
@@ -12,18 +15,15 @@ export function Inspirations() {
 		>
 			<div className="shell">
 				<Reveal className="max-w-2xl">
-					<p className="font-hand text-[1.5rem] font-medium leading-none text-ink-soft">on repeat…</p>
+					<p className="font-hand text-[1.5rem] font-medium leading-none text-ink-soft">{t.inspirations.onRepeat}</p>
 					<h2 className="mt-2 text-[clamp(1.9rem,4.6vw,3.1rem)] leading-[1.05] text-ink">
-						Inspirations <span className="font-hand text-[0.8em] font-bold text-rust">what stuck with me</span>
+						{t.inspirations.title} <span className="font-hand text-[0.8em] font-bold text-rust">{t.inspirations.titleNote}</span>
 					</h2>
-					<p className="mt-5 text-[0.975rem] leading-relaxed text-ink-soft">
-						Videos, designers and machines I keep coming back to — design, robotics, science. Pick a channel, or turn
-						the knob.
-					</p>
+					<p className="mt-5 text-[0.975rem] leading-relaxed text-ink-soft">{t.inspirations.intro}</p>
 				</Reveal>
 
 				<Reveal className="mt-12">
-					<RetroTv channels={inspirations} />
+					<RetroTv channels={getInspirations(locale)} labels={t.tv} />
 				</Reveal>
 			</div>
 		</section>

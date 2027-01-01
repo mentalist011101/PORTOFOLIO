@@ -3,18 +3,22 @@ import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tape } from "@/components/ui/Tape";
-import { education } from "@/data/education";
 import { profile } from "@/data/profile";
+import { getEducation } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { cx } from "@/lib/utils";
 
-export function Journey() {
+export async function Journey() {
+	const { locale, t } = await getI18n();
+	const education = getEducation(locale);
+
 	return (
 		<section id="journey" className="bg-paper-alt grid-paper py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="Where I studied"
-					title="Academic journey"
-					description="Three steps in the same track at ENSPY — Engineering Sciences, Data Science. Hover a card to see the marks: grades are on a 20-point scale, GPA on 4."
+					eyebrow={t.journey.eyebrow}
+					title={t.journey.title}
+					description={t.journey.description}
 					action={
 						<div className="flex items-center gap-3 rounded-card border border-rule bg-card px-4 py-3 shadow-card">
 							<Image

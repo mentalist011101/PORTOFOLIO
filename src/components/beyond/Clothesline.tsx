@@ -6,8 +6,12 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 
 import { PlaceholderStamp } from "@/components/beyond/PlaceholderStamp";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Close } from "@/components/ui/Icons";
-import { cx, formatDate } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { cx, fill, formatDate } from "@/lib/utils";
 import type { Activity, ActivityRole } from "@/types";
+
+type Labels = Dictionary["activities"]["line"];
 
 interface OpenState {
 	readonly id: string;
@@ -16,7 +20,15 @@ interface OpenState {
 	readonly originX: number;
 }
 
-export function Clothesline({ activities }: { readonly activities: readonly Activity[] }) {
+export function Clothesline({
+	activities,
+	locale,
+	labels,
+}: {
+	readonly activities: readonly Activity[];
+	readonly locale: Locale;
+	readonly labels: Labels;
+}) {
 	const scroller = useRef<HTMLOListElement>(null);
 	const cards = useRef(new Map<string, HTMLButtonElement>());
 	const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -86,13 +98,13 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 		<div>
 			<div className="shell flex items-center justify-between gap-4">
 				<p className="hidden font-editorial text-[0.9375rem] italic text-ink-soft sm:block">
-					Hover a badge to open it — or tap it.
+					{labels.hint}
 				</p>
 				<div className="ml-auto flex gap-2">
 					<button
 						type="button"
 						onClick={() => scrollBy(-1)}
-						aria-label="Earlier activities"
+						aria-label={labels.earlier}
 						className="grid h-10 w-10 place-items-center rounded-full border border-rule-strong bg-card text-ink shadow-card transition-colors hover:border-ink"
 					>
 						<ArrowLeft className="text-[1rem]" />
@@ -100,7 +112,7 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 					<button
 						type="button"
 						onClick={() => scrollBy(1)}
-						aria-label="Later activities"
+						aria-label={labels.later}
 						className="grid h-10 w-10 place-items-center rounded-full border border-rule-strong bg-card text-ink shadow-card transition-colors hover:border-ink"
 					>
 						<ArrowRight className="text-[1rem]" />
@@ -112,7 +124,7 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 				<ol
 					ref={scroller}
 					tabIndex={0}
-					aria-label="Activities, from the oldest to the most recent"
+					aria-label={labels.list}
 					className={cx(
 						"flex snap-x snap-mandatory overflow-x-auto px-[max(1.25rem,calc((100vw-78rem)/2+2.5rem))] pb-10 pt-2 transition-opacity duration-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
 						opened !== undefined && "pointer-events-none opacity-0",
@@ -152,7 +164,7 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 										onClick={() => openCard(activity.id, "click")}
 										className="block w-full text-left"
 									>
-										<Badge activity={activity} tilt={TILTS[index % TILTS.length] ?? ""} />
+										<Badge activity={activity} tilt={TILTS[index % TILTS.length] ?? ""} locale={locale} labels={labels} />
 									</button>
 								</li>
 							</Fragment>
@@ -173,6 +185,8 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 							<Spotlight
 								key={opened.id}
 								activity={opened}
+								locale={locale}
+								labels={labels}
 								originX={open.originX}
 								focusOnOpen={open.via === "click"}
 								onPointerLeave={open.via === "hover" ? () => close(false) : undefined}
@@ -186,8 +200,17 @@ export function Clothesline({ activities }: { readonly activities: readonly Acti
 	);
 }
 
-function Badge({ activity, tilt }: { readonly activity: Activity; readonly tilt: string }) {
-	const role = ROLES[activity.role];
+function Badge({
+	activity,
+	tilt,
+	locale,
+	labels,
+}: {
+	readonly activity: Activity;
+	readonly tilt: string;
+	readonly locale: Locale;
+	readonly labels: Labels;
+}) {
 	const cover = activity.photos?.[0];
 
 	return (
@@ -197,7 +220,7 @@ function Badge({ activity, tilt }: { readonly activity: Activity; readonly tilt:
 				tilt,
 			)}
 		>
-			<RoleBand role={activity.role} />
+			<RoleBand role={activity.role} label={labels.roles[activity.role]} />
 
 			{cover !== undefined && (
 				<div className="relative aspect-[16/9] border-b border-rule bg-paper-alt">
@@ -206,17 +229,17 @@ function Badge({ activity, tilt }: { readonly activity: Activity; readonly tilt:
 			)}
 
 			<div className="p-4">
-				{activity.demo && <PlaceholderStamp className="mb-3" />}
-				<p className="font-mono text-[0.6875rem] text-ink-faint">{dateRange(activity)}</p>
+				{activity.demo && <PlaceholderStamp className="mb-3" label={labels.placeholder} />}
+				<p className="font-mono text-[0.6875rem] text-ink-faint">{dateRange(activity, locale)}</p>
 				<h3 className="mt-2 text-[1.0625rem] leading-snug tracking-tight text-ink">{activity.title}</h3>
 				<p className="mt-1.5 text-[0.8125rem] text-ink-soft">{activity.organiser}</p>
 				<p className="text-[0.8125rem] text-ink-faint">
-					{activity.location} · <span className="capitalize">{activity.kind}</span>
+					{activity.location} · <span className="capitalize">{labels.kinds[activity.kind]}</span>
 				</p>
 				<p className="mt-3 line-clamp-3 text-[0.8125rem] leading-relaxed text-ink-soft">{activity.summary}</p>
 				<p className="mt-4 flex items-center justify-between border-t border-rule pt-3 font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ink-faint">
-					Open the badge
-					<span className="sr-only">: {role.badge}, {activity.title}</span>
+					{labels.openBadge}
+					<span className="sr-only">: {labels.roles[activity.role]}, {activity.title}</span>
 					<ArrowUpRight className="text-[0.875rem]" />
 				</p>
 			</div>
@@ -226,13 +249,15 @@ function Badge({ activity, tilt }: { readonly activity: Activity; readonly tilt:
 
 interface SpotlightProps {
 	readonly activity: Activity;
+	readonly locale: Locale;
+	readonly labels: Labels;
 	readonly originX: number;
 	readonly focusOnOpen: boolean;
 	readonly onPointerLeave?: () => void;
 	readonly onClose: () => void;
 }
 
-function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: SpotlightProps) {
+function Spotlight({ activity, locale, labels, originX, focusOnOpen, onPointerLeave, onClose }: SpotlightProps) {
 	const closeButton = useRef<HTMLButtonElement>(null);
 	const panel = useRef<HTMLElement>(null);
 	const [photoIndex, setPhotoIndex] = useState(0);
@@ -265,12 +290,12 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 				style={{ transformOrigin: originInPanel === undefined ? "50% 0" : `${originInPanel}px 0` }}
 			>
 				<div className="relative">
-					<RoleBand role={activity.role} large />
+					<RoleBand role={activity.role} label={labels.roles[activity.role]} large />
 					<button
 						ref={closeButton}
 						type="button"
 						onClick={onClose}
-						aria-label="Close the badge"
+						aria-label={labels.closeBadge}
 						className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/15 text-current transition-colors hover:bg-black/30"
 					>
 						<Close className="text-[1rem]" />
@@ -279,14 +304,14 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 
 				<div className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-5 sm:p-7 lg:grid-cols-[15rem_minmax(0,1fr)_16rem] lg:gap-8 lg:overflow-hidden">
 					<div className="lg:overflow-y-auto">
-						{activity.demo && <PlaceholderStamp className="mb-4" />}
-						<p className="font-mono text-[0.75rem] text-ink-faint">{dateRange(activity)}</p>
+						{activity.demo && <PlaceholderStamp className="mb-4" label={labels.placeholder} />}
+						<p className="font-mono text-[0.75rem] text-ink-faint">{dateRange(activity, locale)}</p>
 						<h3 className="mt-3 text-[1.5rem] leading-tight tracking-tight text-ink">{activity.title}</h3>
 						<dl className="mt-5 space-y-3 text-[0.875rem]">
-							<Fact term="Role" value={ROLES[activity.role].badge} />
-							<Fact term="Organiser" value={activity.organiser} />
-							<Fact term="Where" value={activity.location} />
-							<Fact term="Kind" value={activity.kind} capitalize />
+							<Fact term={labels.role} value={labels.roles[activity.role]} />
+							<Fact term={labels.organiser} value={activity.organiser} />
+							<Fact term={labels.where} value={activity.location} />
+							<Fact term={labels.kind} value={labels.kinds[activity.kind]} capitalize />
 						</dl>
 					</div>
 
@@ -294,7 +319,7 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 						<div className="relative min-h-[16rem] flex-1 overflow-hidden rounded-[6px] bg-paper-alt">
 							{photo === undefined ? (
 								<div className="absolute inset-3 grid place-items-center rounded-[4px] border-2 border-dashed border-rule-strong text-center">
-									<span className="font-editorial text-[1.0625rem] italic text-ink-faint">Photo to come</span>
+									<span className="font-editorial text-[1.0625rem] italic text-ink-faint">{labels.photoToCome}</span>
 								</div>
 							) : (
 								<a href={photo.src} target="_blank" rel="noreferrer noopener" className="absolute inset-0">
@@ -315,7 +340,7 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 										key={item.src}
 										type="button"
 										onClick={() => setPhotoIndex(index)}
-										aria-label={`Show photo ${index + 1}: ${item.alt}`}
+										aria-label={`${fill(labels.showPhoto, { n: index + 1 })}: ${item.alt}`}
 										aria-pressed={index === photoIndex}
 										className={cx(
 											"relative h-12 w-16 overflow-hidden rounded-[4px] border-2 bg-paper-alt transition-colors",
@@ -351,7 +376,7 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 								rel="noreferrer noopener"
 								className="mt-6 inline-flex items-center gap-1 text-[0.875rem] font-medium text-ink underline decoration-rule-strong underline-offset-4 transition-colors hover:decoration-ember"
 							>
-								More about it
+								{labels.moreAbout}
 								<ArrowUpRight className="text-[0.95rem]" />
 							</a>
 						)}
@@ -362,9 +387,9 @@ function Spotlight({ activity, originX, focusOnOpen, onPointerLeave, onClose }: 
 	);
 }
 
-function RoleBand({ role, large = false }: { readonly role: ActivityRole; readonly large?: boolean }) {
+function RoleBand({ role, label, large = false }: { readonly role: ActivityRole; readonly label: string; readonly large?: boolean }) {
 	return (
-		<div className={cx("text-center", ROLES[role].tone, large ? "px-14 pb-3.5 pt-3" : "px-4 pb-3 pt-2.5")}>
+		<div className={cx("text-center", ROLE_TONES[role], large ? "px-14 pb-3.5 pt-3" : "px-4 pb-3 pt-2.5")}>
 			<span aria-hidden className="mx-auto block h-2 w-12 rounded-full bg-paper shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]" />
 			<p
 				className={cx(
@@ -372,7 +397,7 @@ function RoleBand({ role, large = false }: { readonly role: ActivityRole; readon
 					large ? "mt-2.5 text-[1.25rem]" : "mt-2.5 text-[1.0625rem]",
 				)}
 			>
-				{ROLES[role].badge}
+				{label}
 			</p>
 		</div>
 	);
@@ -407,16 +432,18 @@ function Twine() {
 	);
 }
 
-function dateRange(activity: Activity): string {
-	return activity.end === undefined ? formatDate(activity.start) : `${formatDate(activity.start)} — ${formatDate(activity.end)}`;
+function dateRange(activity: Activity, locale: Locale): string {
+	return activity.end === undefined
+		? formatDate(activity.start, locale)
+		: `${formatDate(activity.start, locale)} — ${formatDate(activity.end, locale)}`;
 }
 
 const TILTS = ["rotate-[-2.2deg]", "rotate-[1.6deg]", "rotate-[-1deg]", "rotate-[2.4deg]", "rotate-[-1.6deg]"];
 
-const ROLES: Record<ActivityRole, { readonly badge: string; readonly tone: string }> = {
-	attended: { badge: "Attendee", tone: "bg-azure text-white" },
-	participant: { badge: "Participant", tone: "bg-ember text-white" },
-	organised: { badge: "Organiser", tone: "bg-night text-white" },
-	speaker: { badge: "Speaker", tone: "bg-rust text-white" },
-	volunteer: { badge: "Volunteer", tone: "on-light bg-sun text-ink" },
+const ROLE_TONES: Record<ActivityRole, string> = {
+	attended: "bg-azure text-white",
+	participant: "bg-ember text-white",
+	organised: "bg-night text-white",
+	speaker: "bg-rust text-white",
+	volunteer: "on-light bg-sun text-ink",
 };

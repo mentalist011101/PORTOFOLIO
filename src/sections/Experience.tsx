@@ -1,17 +1,21 @@
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { experience } from "@/data/experience";
+import { getExperience } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { padIndex } from "@/lib/utils";
 
-export function Experience() {
+export async function Experience() {
+	const { locale, t } = await getI18n();
+	const experience = getExperience(locale);
+
 	return (
 		<section id="experience" className="bg-paper paper-grain py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="Where the work happened"
-					title="Experience"
-					description="A professional internship at Valione that is still running, and a first internship at IREX before it. Both are written with enough detail to be talked through in an interview."
+					eyebrow={t.experience.eyebrow}
+					title={t.experience.title}
+					description={t.experience.description}
 				/>
 
 				<div className="mt-14 space-y-5">
@@ -49,7 +53,7 @@ export function Experience() {
 
 										<div className="mt-6 grid gap-6 sm:grid-cols-2">
 											<div>
-												<h4 className="label-mono text-ink-faint">Responsibilities</h4>
+												<h4 className="label-mono text-ink-faint">{t.experience.responsibilities}</h4>
 												<ul className="mt-3 space-y-2">
 													{entry.responsibilities.map((item) => (
 														<li key={item} className="flex gap-3 text-[0.875rem] leading-relaxed text-ink-soft">
@@ -61,7 +65,7 @@ export function Experience() {
 											</div>
 
 											<div>
-												<h4 className="label-mono text-rust">Outcome</h4>
+												<h4 className="label-mono text-rust">{t.experience.outcome}</h4>
 												<ul className="mt-3 space-y-2">
 													{entry.achievements.map((item) => (
 														<li key={item} className="flex gap-3 text-[0.875rem] leading-relaxed text-ink-soft">

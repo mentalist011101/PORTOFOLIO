@@ -6,10 +6,13 @@ import { Verses } from "@/components/beyond/Verses";
 import { ArrowRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { localize } from "@/i18n/paths";
+import { getI18n } from "@/i18n/server";
 import { getPoems } from "@/lib/content";
 
 export async function Poetry() {
-	const poems = await getPoems();
+	const { locale, t } = await getI18n();
+	const poems = await getPoems(locale);
 	// Le recueil se lit dans l'ordre d'écriture : page 1 = le plus ancien.
 	const book = [...poems].reverse();
 	const latest = poems[0];
@@ -21,9 +24,9 @@ export async function Poetry() {
 				<Leaf className="absolute right-10 top-0 hidden w-14 rotate-[28deg] md:block" />
 				<Leaf className="absolute right-24 top-10 hidden w-9 -rotate-[18deg] md:block" />
 				<SectionHeader
-					eyebrow="Between the lines"
-					title="Poetry"
-					description="Poems, each in the language it came in. The book opens on the most recent one; the contents lead to the rest."
+					eyebrow={t.poetry.eyebrow}
+					title={t.poetry.title}
+					description={t.poetry.description}
 				/>
 
 				{latest !== undefined && (
@@ -35,17 +38,17 @@ export async function Poetry() {
 
 						<div className="relative grid overflow-hidden rounded-[6px] shadow-lift md:grid-cols-2">
 							<nav
-								aria-label="Contents of the poetry book"
+								aria-label={t.poetry.contentsLabel}
 								className="relative bg-card px-7 py-10 sm:px-12 sm:py-14"
 								style={{ backgroundImage: "linear-gradient(to left, rgba(22,24,29,0.08), transparent 14%)" }}
 							>
-								<p className="text-center font-editorial text-[1.375rem] italic text-ink">Contents</p>
+								<p className="text-center font-editorial text-[1.375rem] italic text-ink">{t.poetry.contents}</p>
 								<span aria-hidden className="mx-auto mt-3 block h-px w-16 bg-rule-strong" />
 
 								<ol className="mt-8 space-y-4">
 									{book.map((poem, index) => (
 										<li key={poem.slug} lang={poem.lang}>
-											<Link href={`/beyond/poetry/${poem.slug}`} className="group flex items-baseline gap-3">
+											<Link href={localize(locale, `/beyond/poetry/${poem.slug}`)} className="group flex items-baseline gap-3">
 												<span className="font-editorial text-[1.125rem] text-ink transition-colors group-hover:text-rust">
 													{poem.title}
 												</span>
@@ -55,7 +58,7 @@ export async function Poetry() {
 											{(poem.author !== undefined || poem.demo) && (
 												<p className="mt-1 flex items-center gap-2 font-editorial text-[0.875rem] italic text-ink-faint">
 													{poem.author}
-													{poem.demo && <PlaceholderStamp className="scale-90" />}
+													{poem.demo && <PlaceholderStamp className="scale-90" label={t.common.placeholder} />}
 												</p>
 											)}
 										</li>
@@ -79,10 +82,10 @@ export async function Poetry() {
 									<p className="mt-6 font-editorial text-[0.9375rem] italic text-ink-soft">— {latest.author}</p>
 								)}
 								<Link
-									href={`/beyond/poetry/${latest.slug}`}
+									href={localize(locale, `/beyond/poetry/${latest.slug}`)}
 									className="mt-8 inline-flex items-center gap-1.5 text-[0.875rem] text-ink transition-colors hover:text-rust"
 								>
-									Read it on its own page
+									{t.poetry.readAlone}
 									<ArrowRight className="text-[0.95rem]" />
 								</Link>
 

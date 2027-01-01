@@ -27,7 +27,7 @@ export function Chalkboard({ children, className }: { readonly children: ReactNo
 }
 
 // Le niveau en marques de craie : un, deux ou trois cercles pleins.
-export function LevelMarks({ level }: { readonly level: ExplainerLevel }) {
+export function LevelMarks({ level, label }: { readonly level: ExplainerLevel; readonly label: string }) {
 	const filled = LEVELS.indexOf(level) + 1;
 
 	return (
@@ -40,7 +40,7 @@ export function LevelMarks({ level }: { readonly level: ExplainerLevel }) {
 					/>
 				))}
 			</span>
-			<span>{level}</span>
+			<span>{label}</span>
 		</span>
 	);
 }

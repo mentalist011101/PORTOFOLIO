@@ -6,22 +6,27 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tape } from "@/components/ui/Tape";
 import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
-import { repositories } from "@/data/repositories";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { getProjects, getRepositories } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { cx, padIndex } from "@/lib/utils";
 import type { Project, ProjectStatus } from "@/types";
 
-export function Projects() {
+export async function Projects() {
+	const { locale, t } = await getI18n();
+	const projects = getProjects(locale);
+	const repositories = getRepositories(locale);
+
 	return (
 		<section id="projects" className="bg-paper paper-grain py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="Problem, approach, result"
-					title="Selected projects"
-					description="A selection rather than every repository. Each one is written the way I would defend it: what was broken, what I tried, and what actually came out of it."
+					eyebrow={t.projects.eyebrow}
+					title={t.projects.title}
+					description={t.projects.description}
 					action={
 						<Button href={profile.github} external variant="outline" size="sm">
-							All repositories
+							{t.projects.allRepositories}
 							<ArrowUpRight className="text-[0.95rem]" />
 						</Button>
 					}
@@ -30,14 +35,14 @@ export function Projects() {
 				<div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 					{projects.map((project, index) => (
 						<Reveal key={project.id} delay={(index % 3) * 80} className="h-full">
-							<ProjectCard project={project} index={index} />
+							<ProjectCard project={project} index={index} t={t} />
 						</Reveal>
 					))}
 
 					<Reveal delay={160} className="h-full">
 						<div className="flex h-full min-h-48 flex-col justify-center rounded-card border border-dashed border-rule-strong bg-transparent p-6 sm:p-7">
 							<p className="font-editorial text-[1.0625rem] italic leading-snug text-ink-soft">
-								The next one is usually half-written in a notebook. Follow the repositories if you want to see it early.
+								{t.projects.next}
 							</p>
 							<Button href={profile.github} external variant="outline" size="sm" className="mt-6 self-start">
 								<Github className="text-[0.95rem]" />
@@ -49,8 +54,8 @@ export function Projects() {
 
 				<Reveal className="mt-16">
 					<div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-rule pt-8">
-						<h3 className="font-display text-xl font-extrabold tracking-tight">Also on the shelf</h3>
-						<p className="label-mono text-ink-faint">{repositories.length} more repositories</p>
+						<h3 className="font-display text-xl font-extrabold tracking-tight">{t.projects.shelf}</h3>
+						<p className="label-mono text-ink-faint">{t.projects.moreRepositories(repositories.length)}</p>
 					</div>
 
 					<ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-10">
@@ -85,19 +90,19 @@ export function Projects() {
 	);
 }
 
-function ProjectCard({ project, index }: { readonly project: Project; readonly index: number }) {
+function ProjectCard({ project, index, t }: { readonly project: Project; readonly index: number; readonly t: Dictionary }) {
 	return (
 		<article className="group relative flex h-full flex-col rounded-card border border-rule bg-card shadow-card transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift">
 			<Tape
 				className={index % 2 === 0 ? "-top-3 left-8 z-10" : "-top-3 right-8 z-10 rotate-[3deg]"}
-				label={project.status === "in-progress" ? "in progress" : undefined}
+				label={project.status === "in-progress" ? t.common.inProgress : undefined}
 			/>
 
 			{project.image !== undefined && (
 				<div className="relative aspect-[16/9] overflow-hidden rounded-t-[2px] border-b border-rule bg-paper-alt">
 					<Image
 						src={project.image}
-						alt={`${project.title} — screenshot`}
+						alt={t.projects.screenshot(project.title)}
 						fill
 						sizes="(max-width: 768px) 92vw, (max-width: 1280px) 46vw, 30vw"
 						className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]"
@@ -111,11 +116,11 @@ function ProjectCard({ project, index }: { readonly project: Project; readonly i
 				<header className="flex items-start justify-between gap-3">
 					<div>
 						<p className="label-mono text-ink-faint">
-							{padIndex(index)} — {project.category}
+							{padIndex(index)} — {t.projects.categories[project.category]}
 						</p>
 						<h3 className="mt-3 text-[1.45rem] font-extrabold leading-tight tracking-tight">{project.title}</h3>
 					</div>
-					<StatusPill status={project.status} />
+					<StatusPill status={project.status} label={t.projects.status[project.status]} />
 				</header>
 
 				<p className="mt-2 font-editorial text-[1.0625rem] italic leading-snug text-ink-soft">{project.tagline}</p>
@@ -132,14 +137,14 @@ function ProjectCard({ project, index }: { readonly project: Project; readonly i
 				<details className="group/case mt-6 border-t border-rule pt-4">
 					<summary className="flex cursor-pointer list-none items-center gap-2 font-display text-[0.8125rem] font-bold tracking-tight text-ink marker:hidden">
 						<ArrowRight className="text-[0.95rem] text-rust transition-transform duration-200 group-open/case:rotate-90" />
-						Read the case study
+						{t.projects.caseStudy}
 					</summary>
 
 					<div className="mt-4 space-y-4">
 						{[
-							{ label: "Problem", body: project.problem },
-							{ label: "Approach", body: project.approach },
-							{ label: "Result", body: project.result },
+							{ label: t.projects.problem, body: project.problem },
+							{ label: t.projects.approach, body: project.approach },
+							{ label: t.projects.result, body: project.result },
 						].map((block) => (
 							<div key={block.label}>
 								<p className="label-mono text-rust">{block.label}</p>
@@ -159,8 +164,8 @@ function ProjectCard({ project, index }: { readonly project: Project; readonly i
 							className="inline-flex items-center gap-1.5 text-[0.8125rem] text-ink transition-colors hover:text-rust"
 						>
 							<Github className="text-[0.95rem]" />
-							Code
-							<span className="sr-only"> for {project.title}</span>
+							{t.common.code}
+							<span className="sr-only">{t.projects.codeFor(project.title)}</span>
 						</a>
 					)}
 					{project.demoUrl !== undefined && (
@@ -171,8 +176,8 @@ function ProjectCard({ project, index }: { readonly project: Project; readonly i
 							className="inline-flex items-center gap-1.5 text-[0.8125rem] text-ink transition-colors hover:text-rust"
 						>
 							<ArrowUpRight className="text-[0.95rem]" />
-							Demo
-							<span className="sr-only"> of {project.title}</span>
+							{t.common.demo}
+							<span className="sr-only">{t.projects.demoOf(project.title)}</span>
 						</a>
 					)}
 				</footer>
@@ -181,7 +186,7 @@ function ProjectCard({ project, index }: { readonly project: Project; readonly i
 	);
 }
 
-function StatusPill({ status }: { readonly status: ProjectStatus }) {
+function StatusPill({ status, label }: { readonly status: ProjectStatus; readonly label: string }) {
 	return (
 		<span
 			className={cx(
@@ -189,16 +194,10 @@ function StatusPill({ status }: { readonly status: ProjectStatus }) {
 				STATUS_TONES[status],
 			)}
 		>
-			{STATUS_LABELS[status]}
+			{label}
 		</span>
 	);
 }
-
-const STATUS_LABELS: Record<ProjectStatus, string> = {
-	shipped: "shipped",
-	"in-progress": "in progress",
-	research: "research",
-};
 
 const STATUS_TONES: Record<ProjectStatus, string> = {
 	shipped: "border-rule text-ink-soft",

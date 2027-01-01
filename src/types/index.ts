@@ -195,6 +195,8 @@ export interface Reflection {
 	readonly lang: ContentLang;
 	readonly summary: string;
 	readonly themes: readonly string[];
+	/** Langues dans lesquelles le texte existe : l'originale, plus ses traductions. */
+	readonly available: readonly ContentLang[];
 	readonly readingTime: number;
 	readonly html: string;
 }
@@ -214,6 +216,8 @@ export interface Explainer {
 	readonly tldr: string;
 	/** Identifiant YouTube (la partie après `v=`), quand la vidéo existe. */
 	readonly video?: string;
+	/** Langues dans lesquelles le texte existe : l'originale, plus ses traductions. */
+	readonly available: readonly ContentLang[];
 	readonly readingTime: number;
 	readonly html: string;
 }
@@ -227,6 +231,8 @@ export interface Poem {
 	readonly lang: ContentLang;
 	/** Absent pour mes poèmes ; renseigné pour un texte d'un autre auteur. */
 	readonly author?: string;
+	/** Langues dans lesquelles le poème existe : l'originale, plus ses traductions. */
+	readonly available: readonly ContentLang[];
 	readonly stanzas: readonly (readonly string[])[];
 }
 

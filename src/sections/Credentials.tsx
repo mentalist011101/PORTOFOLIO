@@ -3,19 +3,25 @@ import Image from "next/image";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { badges } from "@/data/badges";
-import { credentials } from "@/data/certifications";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { getBadges, getCredentials } from "@/i18n/data";
+import { getI18n } from "@/i18n/server";
 import { cx, formatDate } from "@/lib/utils";
 import type { Badge, CredentialKind } from "@/types";
 
-export function Credentials() {
+export async function Credentials() {
+	const { locale, t } = await getI18n();
+	const credentials = getCredentials(locale);
+	const badges = getBadges(locale);
+
 	return (
 		<section id="credentials" className="bg-paper-alt py-20 sm:py-24">
 			<div className="shell">
 				<SectionHeader
-					eyebrow="The paperwork"
-					title="Certifications & achievements"
-					description="The projects and the articles carry the argument; these confirm it. Course and learning-path completions are grouped separately below — each one opens its certificate."
+					eyebrow={t.credentials.eyebrow}
+					title={t.credentials.title}
+					description={t.credentials.description}
 				/>
 
 				<Reveal className="mt-12 overflow-hidden rounded-card border border-rule bg-card shadow-card">
@@ -61,7 +67,7 @@ export function Credentials() {
 												KIND_TONES[credential.kind],
 											)}
 										>
-											{credential.kind}
+											{t.credentials.kinds[credential.kind]}
 										</span>
 										{credential.url !== undefined && (
 											<a
@@ -69,7 +75,7 @@ export function Credentials() {
 												target="_blank"
 												rel="noreferrer noopener"
 												className="text-ink-faint transition-colors hover:text-rust"
-												aria-label={`Open the credential ${credential.title}`}
+												aria-label={t.credentials.open(credential.title)}
 											>
 												<ArrowUpRight className="text-[1rem]" />
 											</a>
@@ -83,13 +89,13 @@ export function Credentials() {
 
 				<Reveal className="mt-14">
 					<h3 className="label-mono text-ink-faint">
-						Badges — {badges.length} course and learning-path completions
+						{t.credentials.badges(badges.length)}
 					</h3>
 
 					<ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						{badges.map((badge) => (
 							<li key={badge.id}>
-								<BadgeCard badge={badge} />
+								<BadgeCard badge={badge} locale={locale} t={t} />
 							</li>
 						))}
 					</ul>
@@ -99,7 +105,7 @@ export function Credentials() {
 	);
 }
 
-function BadgeCard({ badge }: { readonly badge: Badge }) {
+function BadgeCard({ badge, locale, t }: { readonly badge: Badge; readonly locale: Locale; readonly t: Dictionary }) {
 	return (
 		<article className="group flex h-full flex-col overflow-hidden rounded-card border border-rule bg-card shadow-card transition-transform duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift">
 			<a
@@ -107,11 +113,11 @@ function BadgeCard({ badge }: { readonly badge: Badge }) {
 				target="_blank"
 				rel="noreferrer noopener"
 				className="relative block aspect-[4/3] border-b border-rule bg-paper-alt"
-				aria-label={`Open the certificate for ${badge.title} (PDF)`}
+				aria-label={t.credentials.openCertificate(badge.title)}
 			>
 				<Image
 					src={badge.image}
-					alt={`${badge.title} — certificate issued by ${badge.issuer}`}
+					alt={t.credentials.certificateAlt(badge.title, badge.issuer)}
 					fill
 					sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 23vw"
 					className="object-contain p-2 transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]"
@@ -121,7 +127,7 @@ function BadgeCard({ badge }: { readonly badge: Badge }) {
 			<div className="flex flex-1 flex-col p-4">
 				<h4 className="font-display text-[0.9375rem] font-bold leading-snug tracking-tight text-ink">{badge.title}</h4>
 				<p className="mt-1.5 font-mono text-[0.6875rem] text-ink-faint">
-					{badge.issuer} · {formatDate(badge.date)}
+					{badge.issuer} · {formatDate(badge.date, locale)}
 				</p>
 
 				<div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule pt-3 text-[0.8125rem]">
@@ -131,8 +137,8 @@ function BadgeCard({ badge }: { readonly badge: Badge }) {
 						rel="noreferrer noopener"
 						className="text-ink transition-colors hover:text-rust"
 					>
-						Certificate
-						<span className="sr-only"> for {badge.title}, PDF</span>
+						{t.credentials.certificate}
+						<span className="sr-only">{t.credentials.certificateFor(badge.title)}</span>
 					</a>
 					{badge.verifyUrl !== undefined && (
 						<a
@@ -141,8 +147,8 @@ function BadgeCard({ badge }: { readonly badge: Badge }) {
 							rel="noreferrer noopener"
 							className="inline-flex items-center gap-1 text-ink-soft transition-colors hover:text-rust"
 						>
-							Verify
-							<span className="sr-only"> {badge.title} with {badge.issuer}</span>
+							{t.credentials.verify}
+							<span className="sr-only">{t.credentials.verifyWith(badge.title, badge.issuer)}</span>
 							<ArrowUpRight className="text-[0.9rem]" />
 						</a>
 					)}

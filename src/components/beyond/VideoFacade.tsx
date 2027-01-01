@@ -3,7 +3,15 @@
 import { useState } from "react";
 
 // YouTube n'est chargé (ni iframe ni cookies) qu'au clic sur « play ».
-export function VideoFacade({ id, title }: { readonly id: string; readonly title: string }) {
+export function VideoFacade({
+	id,
+	title,
+	labels,
+}: {
+	readonly id: string;
+	readonly title: string;
+	readonly labels: { readonly play: string; readonly loads: string };
+}) {
 	const [playing, setPlaying] = useState(false);
 
 	return (
@@ -27,8 +35,8 @@ export function VideoFacade({ id, title }: { readonly id: string; readonly title
 							<path d="M7 4.5v15l12-7.5z" />
 						</svg>
 					</span>
-					<span className="chalk font-hand text-[1.75rem] font-bold leading-none">Play the video</span>
-					<span className="text-[0.8125rem] text-ink-faint">Loads from YouTube when you press play.</span>
+					<span className="chalk font-hand text-[1.75rem] font-bold leading-none">{labels.play}</span>
+					<span className="text-[0.8125rem] text-ink-faint">{labels.loads}</span>
 				</button>
 			)}
 		</div>

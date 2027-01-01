@@ -1,5 +1,6 @@
-import { fallbackAnswer, knowledgeBase, suggestedQuestions } from "@/data/chatbot";
-import type { KnowledgeEntry } from "@/types";
+import { buildKnowledge } from "@/data/chatbot";
+import type { Knowledge } from "@/data/chatbot";
+import type { Locale } from "@/i18n/config";
 
 export interface ChatTurn {
 	readonly id: string;
@@ -24,8 +25,8 @@ export interface ChatReply {
  */
 export type ChatEngine = (question: string, history: readonly ChatTurn[]) => Promise<ChatReply>;
 
-export function createLocalEngine(entries: readonly KnowledgeEntry[] = knowledgeBase): ChatEngine {
-	const index = entries.map((entry) => ({
+export function createLocalEngine({ knowledgeBase, suggestedQuestions, fallbackAnswer, smallTalk }: Knowledge): ChatEngine {
+	const index = knowledgeBase.map((entry) => ({
 		entry,
 		keywords: new Set(entry.keywords.map(normalise)),
 		haystack: normalise(`${entry.topic} ${entry.answer}`),
@@ -38,12 +39,12 @@ export function createLocalEngine(entries: readonly KnowledgeEntry[] = knowledge
 			return { text: fallbackAnswer, followUps: [...suggestedQuestions].slice(0, 3), confidence: 0 };
 		}
 
-		const smallTalk = matchSmallTalk(tokens);
-		if (smallTalk !== undefined) {
-			return { text: smallTalk, followUps: [...suggestedQuestions].slice(0, 3), confidence: 1 };
+		const greeting = matchSmallTalk(smallTalk, tokens);
+		if (greeting !== undefined) {
+			return { text: greeting, followUps: [...suggestedQuestions].slice(0, 3), confidence: 1 };
 		}
 
-		let best: { readonly entry: KnowledgeEntry; readonly score: number } | undefined;
+		let best: { readonly entry: Knowledge["knowledgeBase"][number]; readonly score: number } | undefined;
 
 		for (const candidate of index) {
 			let score = 0;
@@ -88,7 +89,17 @@ export function createLocalEngine(entries: readonly KnowledgeEntry[] = knowledge
 	};
 }
 
-export const localEngine = createLocalEngine();
+const engines = new Map<Locale, ChatEngine>();
+
+/** Un moteur par langue, construit une seule fois. */
+export function getLocalEngine(locale: Locale): ChatEngine {
+	let engine = engines.get(locale);
+	if (engine === undefined) {
+		engine = createLocalEngine(buildKnowledge(locale));
+		engines.set(locale, engine);
+	}
+	return engine;
+}
 
 const STOP_WORDS = new Set([
 	"a", "an", "and", "are", "as", "at", "be", "but", "by", "can", "could", "did", "do", "does",
@@ -96,29 +107,19 @@ const STOP_WORDS = new Set([
 	"it", "its", "me", "my", "of", "on", "or", "our", "s", "so", "some", "tell", "than", "that",
 	"the", "their", "them", "there", "these", "they", "this", "to", "us", "was", "we", "were",
 	"will", "with", "would", "you", "your", "please", "give", "show", "about",
+	// Français : les mots-outils, sans les interrogatifs qui servent de mots-clés (« qui », « où », « comment »).
+	"au", "aux", "avec", "ce", "ces", "cet", "cette", "dans", "de", "des", "du", "elle", "en", "est", "et", "il", "je", "la", "le",
+	"les", "leur", "lui", "ma", "me", "mes", "moi", "mon", "ne", "nous", "on", "par", "pas", "pour", "que", "quel", "quelle",
+	"quelles", "quels", "qu", "sa", "se", "ses", "son", "sur", "ta", "te", "tes", "toi", "ton", "tu", "un", "une", "vos", "votre",
+	"vous", "sont", "parle", "dis", "moi", "peux", "peut", "ete", "etre", "avoir", "fait", "quoi", "estce",
 ]);
 
-const SMALL_TALK: readonly { readonly triggers: readonly string[]; readonly answer: string }[] = [
-	{
-		triggers: ["hello", "hi", "hey", "bonjour", "salut", "hola", "greetings"],
-		answer: "Hello. Ask me anything about Luciano's background, his projects or his research — I answer from this page only.",
-	},
-	{
-		triggers: ["thanks", "thank", "merci", "cheers"],
-		answer: "Any time. There is more in the projects and research sections if you want the detail.",
-	},
-	{
-		triggers: ["bye", "goodbye", "later", "au revoir"],
-		answer: "Thanks for reading. The contact section at the bottom has every way to reach him.",
-	},
-];
-
-function matchSmallTalk(tokens: readonly string[]): string | undefined {
+function matchSmallTalk(smallTalk: Knowledge["smallTalk"], tokens: readonly string[]): string | undefined {
 	if (tokens.length > 3) {
 		return undefined;
 	}
 
-	return SMALL_TALK.find((item) => tokens.some((token) => item.triggers.includes(token)))?.answer;
+	return smallTalk.find((item) => tokens.some((token) => item.triggers.includes(token)))?.answer;
 }
 
 function hasPrefix(keywords: ReadonlySet<string>, token: string): boolean {

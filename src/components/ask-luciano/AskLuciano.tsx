@@ -2,28 +2,29 @@
 
 import Image from "next/image";
 import type { FormEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ArrowUpRight, Send } from "@/components/ui/Icons";
-import { suggestedQuestions } from "@/data/chatbot";
 import { profile } from "@/data/profile";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+// Types seulement : le moteur local n'est téléchargé que si l'API ne répond pas.
 import type { ChatEngine, ChatTurn } from "@/lib/chatbot";
-import { remoteEngine } from "@/lib/remoteEngine";
+import { createRemoteEngine } from "@/lib/remoteEngine";
 import { cx } from "@/lib/utils";
 
-const GREETING: ChatTurn = {
-	id: "greeting",
-	role: "assistant",
-	text: "I answer from this page only — background, projects, research, writing, contact. Pick a question or type your own.",
-};
-
 interface AskLucianoProps {
+	readonly locale: Locale;
+	readonly labels: Dictionary["chat"];
+	readonly suggestedQuestions: readonly string[];
 	/** Swap in an LLM, RAG or agent implementation without touching this component. */
 	readonly engine?: ChatEngine;
 }
 
-export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
-	const [turns, setTurns] = useState<readonly ChatTurn[]>([GREETING]);
+export function AskLuciano({ locale, labels, suggestedQuestions, engine: customEngine }: AskLucianoProps) {
+	const engine = useMemo(() => customEngine ?? createRemoteEngine(locale), [customEngine, locale]);
+	const greeting = useMemo<ChatTurn>(() => ({ id: "greeting", role: "assistant", text: labels.greeting }), [labels.greeting]);
+	const [turns, setTurns] = useState<readonly ChatTurn[]>([greeting]);
 	const [draft, setDraft] = useState("");
 	const [pending, setPending] = useState(false);
 	const transcriptRef = useRef<HTMLDivElement>(null);
@@ -88,18 +89,18 @@ export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
 						className="h-8 w-8 rounded-full border border-white/20 object-cover object-top"
 					/>
 					<div className="leading-none">
-						<p className="font-display text-[0.875rem] font-bold tracking-tight text-white">Ask Luciano</p>
-						<p className="mt-1 font-mono text-[0.625rem] text-white/45">grounded in this page&apos;s data only</p>
+						<p className="font-display text-[0.875rem] font-bold tracking-tight text-white">{labels.title}</p>
+						<p className="mt-1 font-mono text-[0.625rem] text-white/45">{labels.grounded}</p>
 					</div>
 				</div>
 
 				{turns.length > 1 && (
 					<button
 						type="button"
-						onClick={() => setTurns([GREETING])}
+						onClick={() => setTurns([greeting])}
 						className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-white/45 transition-colors hover:text-white"
 					>
-						Reset
+						{labels.reset}
 					</button>
 				)}
 			</div>
@@ -108,7 +109,7 @@ export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
 				ref={transcriptRef}
 				role="log"
 				aria-live="polite"
-				aria-label="Conversation"
+				aria-label={labels.conversation}
 				className="h-[20rem] space-y-4 overflow-y-auto px-5 py-5 sm:h-[23rem]"
 			>
 				{turns.map((turn) => (
@@ -146,7 +147,7 @@ export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
 									style={{ animationDelay: `${dot * 160}ms` }}
 								/>
 							))}
-							<span className="sr-only">Searching the knowledge base</span>
+							<span className="sr-only">{labels.searching}</span>
 						</div>
 					</div>
 				)}
@@ -169,14 +170,14 @@ export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
 
 			<form onSubmit={onSubmit} className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
 				<label htmlFor="ask-luciano-input" className="sr-only">
-					Ask a question about Luciano
+					{labels.inputLabel}
 				</label>
 				<input
 					id="ask-luciano-input"
 					ref={inputRef}
 					value={draft}
 					onChange={(event) => setDraft(event.target.value)}
-					placeholder="What are his research interests?"
+					placeholder={labels.placeholder}
 					autoComplete="off"
 					className="min-w-0 flex-1 bg-transparent text-[0.875rem] text-white placeholder:text-white/35 focus:outline-none"
 				/>
@@ -186,7 +187,7 @@ export function AskLuciano({ engine = remoteEngine }: AskLucianoProps) {
 					className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ember text-white transition-colors hover:bg-rust disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40"
 				>
 					<Send className="text-[1rem]" />
-					<span className="sr-only">Send the question</span>
+					<span className="sr-only">{labels.send}</span>
 				</button>
 			</form>
 		</div>

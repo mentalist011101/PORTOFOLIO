@@ -5,11 +5,22 @@ import { marked } from "marked";
 
 import type { ContentLang, Explainer, ExplainerLevel, Poem, Reflection } from "@/types";
 
-export async function getReflections(): Promise<readonly Reflection[]> {
-	const entries = await readEntries("reflections");
+/**
+ * Chaque texte est un fichier de content/<rubrique>/, écrit dans la langue de son
+ * champ `lang`. Sa traduction, quand elle existe, a le même nom de fichier dans le
+ * sous-dossier de l'autre langue : content/reflections/en/mon-texte.md traduit
+ * content/reflections/mon-texte.md. On y redonne seulement les champs de texte
+ * (title, short, summary, tldr) et le corps ; la date, les thèmes, le niveau et la
+ * vidéo restent ceux de l'original.
+ *
+ * Les fonctions ci-dessous rendent chaque texte dans la langue demandée quand il
+ * y existe, sinon dans sa langue d'origine. `available` liste les langues où il existe.
+ */
+export async function getReflections(locale: ContentLang): Promise<readonly Reflection[]> {
+	const entries = await readLocalized("reflections", locale);
 
 	return entries
-		.map(({ slug, meta, body }): Reflection => {
+		.map(({ slug, meta, body, available }): Reflection => {
 			const title = text(meta, "title", slug);
 			return {
 				slug,
@@ -20,6 +31,7 @@ export async function getReflections(): Promise<readonly Reflection[]> {
 				lang: lang(meta, slug),
 				summary: text(meta, "summary", slug),
 				themes: list(meta.themes),
+				available,
 				readingTime: readingTime(body),
 				html: marked.parse(body, { async: false }),
 			};
@@ -27,12 +39,12 @@ export async function getReflections(): Promise<readonly Reflection[]> {
 		.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export async function getExplainers(): Promise<readonly Explainer[]> {
-	const entries = await readEntries("explainers");
+export async function getExplainers(locale: ContentLang): Promise<readonly Explainer[]> {
+	const entries = await readLocalized("explainers", locale);
 
 	return entries
 		.map(
-			({ slug, meta, body }): Explainer => ({
+			({ slug, meta, body, available }): Explainer => ({
 				slug,
 				demo: meta.demo === "true",
 				title: text(meta, "title", slug),
@@ -42,6 +54,7 @@ export async function getExplainers(): Promise<readonly Explainer[]> {
 				level: level(meta, slug),
 				tldr: text(meta, "tldr", slug),
 				video: meta.video,
+				available,
 				readingTime: readingTime(body),
 				html: marked.parse(body, { async: false }),
 			}),
@@ -49,18 +62,19 @@ export async function getExplainers(): Promise<readonly Explainer[]> {
 		.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export async function getPoems(): Promise<readonly Poem[]> {
-	const entries = await readEntries("poems");
+export async function getPoems(locale: ContentLang): Promise<readonly Poem[]> {
+	const entries = await readLocalized("poems", locale);
 
 	return entries
 		.map(
-			({ slug, meta, body }): Poem => ({
+			({ slug, meta, body, available }): Poem => ({
 				slug,
 				demo: meta.demo === "true",
 				title: text(meta, "title", slug),
 				date: text(meta, "date", slug),
 				lang: lang(meta, slug),
 				author: meta.author,
+				available,
 				stanzas: body
 					.trim()
 					.split(/\n\s*\n/)
@@ -85,9 +99,50 @@ interface Entry {
 	readonly body: string;
 }
 
-async function readEntries(folder: string): Promise<readonly Entry[]> {
+interface LocalizedEntry extends Entry {
+	readonly available: readonly ContentLang[];
+}
+
+/** Champs qu'une traduction peut remplacer ; les autres viennent toujours de l'original. */
+const TRANSLATABLE = ["title", "short", "summary", "tldr", "author"] as const;
+const LANGS: readonly ContentLang[] = ["en", "fr"];
+
+async function readLocalized(folder: string, locale: ContentLang): Promise<readonly LocalizedEntry[]> {
+	const originals = await readEntries(folder);
+	const translations = new Map<ContentLang, ReadonlyMap<string, Entry>>();
+	for (const code of LANGS) {
+		const entries = await readEntries(path.join(folder, code), true);
+		translations.set(code, new Map(entries.map((entry) => [entry.slug, entry])));
+	}
+
+	return originals.map((original) => {
+		const originalLang = lang(original.meta, original.slug);
+		const available = LANGS.filter((entry) => entry === originalLang || translations.get(entry)?.has(original.slug));
+		const translation = locale === originalLang ? undefined : translations.get(locale)?.get(original.slug);
+		if (translation === undefined) {
+			return { ...original, available };
+		}
+
+		const meta: Record<string, string> = { ...original.meta, lang: locale };
+		for (const key of TRANSLATABLE) {
+			const value = translation.meta[key];
+			if (value !== undefined && value !== "") {
+				meta[key] = value;
+			}
+		}
+		return { slug: original.slug, meta, body: translation.body, available };
+	});
+}
+
+async function readEntries(folder: string, optional = false): Promise<readonly Entry[]> {
 	const directory = path.join(CONTENT_DIR, folder);
-	const files = (await readdir(directory)).filter((file) => file.endsWith(".md"));
+	const names = await readdir(directory).catch((error: unknown) => {
+		if (optional) {
+			return [];
+		}
+		throw error;
+	});
+	const files = names.filter((file) => file.endsWith(".md"));
 
 	return Promise.all(
 		files.map(async (file) => {

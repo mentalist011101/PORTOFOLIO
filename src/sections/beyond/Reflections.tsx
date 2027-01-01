@@ -7,46 +7,46 @@ import { HandArrow } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tape } from "@/components/ui/Tape";
 import { TornEdge } from "@/components/ui/TornEdge";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { localize } from "@/i18n/paths";
+import { getI18n } from "@/i18n/server";
 import { getReflections } from "@/lib/content";
 import { cx, formatDate } from "@/lib/utils";
 import type { Reflection } from "@/types";
 
 export async function Reflections() {
-	const reflections = await getReflections();
-	const map = layoutMap(reflections);
+	const { locale, t } = await getI18n();
+	const reflections = await getReflections(locale);
+	const map = layoutMap(reflections, locale, t);
 
 	return (
 		<section id="reflections" className="relative overflow-hidden bg-paper grid-paper py-20 sm:py-24">
 			<div className="shell">
 				<Reveal className="relative max-w-2xl">
-					<p className="font-hand text-[1.5rem] font-medium leading-none text-ink-soft">in my head…</p>
+					<p className="font-hand text-[1.5rem] font-medium leading-none text-ink-soft">{t.reflections.inMyHead}</p>
 					<h2 className="mt-3 text-[clamp(1.9rem,4.6vw,3.1rem)] leading-[1.1] text-ink">
-						<Strike className="text-ink-faint">Essays</Strike>{" "}
+						<Strike className="text-ink-faint">{t.reflections.strike}</Strike>{" "}
 						<span className="whitespace-nowrap">
-							Thinking <span className="font-hand text-[1.18em] font-bold text-rust">out loud</span>
+							{t.reflections.titleStart} <span className="font-hand text-[1.18em] font-bold text-rust">{t.reflections.titleEnd}</span>
 						</span>
 					</h2>
-					<p className="mt-5 text-[0.975rem] leading-relaxed text-ink-soft">
-						Drafts on AI and the society it is changing — what I actually think, not what a CV should say. Each one
-						stays in the language it was written in.
-					</p>
-					<p className="mt-3 rotate-[-1.5deg] font-hand text-[1.35rem] font-medium text-rust/90">
-						(still thinking — these will change)
-					</p>
+					<p className="mt-5 text-[0.975rem] leading-relaxed text-ink-soft">{t.reflections.intro}</p>
+					<p className="mt-3 rotate-[-1.5deg] font-hand text-[1.35rem] font-medium text-rust/90">{t.reflections.stillThinking}</p>
 				</Reveal>
 
 				<div className="mt-14 grid gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)] lg:items-start">
 					<ol className="space-y-16">
 						{reflections.map((reflection, index) => (
 							<Reveal key={reflection.slug} as="li" delay={index * 80}>
-								<Scrap reflection={reflection} index={index} />
+								<Scrap reflection={reflection} index={index} locale={locale} t={t} />
 							</Reveal>
 						))}
 					</ol>
 
 					<Reveal className="relative lg:sticky lg:top-28">
 						<p className="flex items-end gap-2 pl-4 font-hand text-[1.45rem] font-medium leading-none text-ink-soft">
-							how they connect — hover or tap a theme
+							{t.reflections.howTheyConnect}
 							<HandArrow className="h-8 w-12 rotate-[25deg] text-ink-faint" />
 						</p>
 						{/* Sur téléphone, la carte garde une taille lisible et se parcourt du doigt. */}
@@ -63,10 +63,20 @@ export async function Reflections() {
 }
 
 // Une feuille arrachée d'un carnet : lignes, marge rouge, scotch, bord inférieur déchiré.
-function Scrap({ reflection, index }: { readonly reflection: Reflection; readonly index: number }) {
+function Scrap({
+	reflection,
+	index,
+	locale,
+	t,
+}: {
+	readonly reflection: Reflection;
+	readonly index: number;
+	readonly locale: Locale;
+	readonly t: Dictionary;
+}) {
 	return (
 		<Link
-			href={`/beyond/reflections/${reflection.slug}`}
+			href={localize(locale, `/beyond/reflections/${reflection.slug}`)}
 			lang={reflection.lang}
 			className={cx(
 				"group relative block bg-card rule-line px-7 pb-8 pl-12 pt-7 shadow-card transition-transform duration-500 ease-out-soft hover:-translate-y-1 hover:rotate-0 sm:pl-14",
@@ -78,7 +88,7 @@ function Scrap({ reflection, index }: { readonly reflection: Reflection; readonl
 			<span aria-hidden className="absolute inset-y-0 left-7 w-px bg-rust/40 sm:left-9" />
 
 			<p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-hand text-[1.25rem] font-medium leading-none text-ink-faint">
-				<span>{formatDate(reflection.date)}</span>
+				<span>{formatDate(reflection.date, locale)}</span>
 				<Circled className="uppercase text-ink-soft">{reflection.lang}</Circled>
 				<span>~{reflection.readingTime} min</span>
 			</p>
@@ -90,7 +100,7 @@ function Scrap({ reflection, index }: { readonly reflection: Reflection; readonl
 
 			{reflection.demo && (
 				<p className="absolute -bottom-10 right-6 rotate-[-4deg] font-hand text-[1.35rem] font-bold text-rust">
-					↑ placeholder, to write
+					{t.reflections.placeholder}
 				</p>
 			)}
 
@@ -111,7 +121,11 @@ const MAP = {
 
 // Disposition déterministe : les thèmes sur un cercle intérieur, chaque réflexion à
 // l'extérieur, dans la direction moyenne de ses thèmes.
-function layoutMap(reflections: readonly Reflection[]): { readonly nodes: IdeaMapNode[]; readonly edges: IdeaMapEdge[] } {
+function layoutMap(
+	reflections: readonly Reflection[],
+	locale: Locale,
+	t: Dictionary,
+): { readonly nodes: IdeaMapNode[]; readonly edges: IdeaMapEdge[] } {
 	const { cx, cy } = MAP.cloud;
 	const themes = [...new Set(reflections.flatMap((reflection) => reflection.themes))].sort();
 	const themeAngle = new Map(themes.map((theme, index) => [theme, (index / themes.length) * Math.PI * 2 - Math.PI / 2]));
@@ -130,14 +144,14 @@ function layoutMap(reflections: readonly Reflection[]): { readonly nodes: IdeaMa
 	const point = (angle: number, radius: number, stretch: number) => ({ x: cx + Math.cos(angle) * radius * stretch, y: cy + Math.sin(angle) * radius * 0.92 });
 
 	const nodes: IdeaMapNode[] = [
-		...themes.map((theme): IdeaMapNode => ({ id: `theme:${theme}`, kind: "theme", label: theme, ...point(themeAngle.get(theme) ?? 0, MAP.themeRadius, 1.4) })),
+		...themes.map((theme): IdeaMapNode => ({ id: `theme:${theme}`, kind: "theme", label: t.beyond.themes[theme] ?? theme, ...point(themeAngle.get(theme) ?? 0, MAP.themeRadius, 1.4) })),
 		...reflections.map((reflection, index): IdeaMapNode => {
 			const angle = angles[index] ?? 0;
 			return {
 				id: `reflection:${reflection.slug}`,
 				kind: "reflection",
 				label: reflection.short,
-				href: `/beyond/reflections/${reflection.slug}`,
+				href: localize(locale, `/beyond/reflections/${reflection.slug}`),
 				anchor: Math.cos(angle) < 0 ? "end" : "start",
 				...point(angle, MAP.reflectionRadius, 1.05),
 			};

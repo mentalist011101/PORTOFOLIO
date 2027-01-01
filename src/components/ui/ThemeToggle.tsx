@@ -9,9 +9,10 @@ type Theme = "light" | "dark";
 
 interface ThemeToggleProps {
 	readonly className?: string;
+	readonly labels: { readonly switchToLight: string; readonly switchToDark: string };
 }
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
+export function ThemeToggle({ className, labels }: ThemeToggleProps) {
 	const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
 	const toggle = () => {
@@ -24,7 +25,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
 		<button
 			type="button"
 			onClick={toggle}
-			aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+			aria-label={theme === "dark" ? labels.switchToLight : labels.switchToDark}
 			className={cx(
 				"grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink",
 				className,
