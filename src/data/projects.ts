@@ -129,6 +129,26 @@ export const projects: readonly Project[] = [
 		githubUrl: "https://github.com/mentalist011101",
 	},
 	{
+		id: "autoremplir",
+		demo: false,
+		featured: true,
+		title: "AutoRemplir",
+		tagline: "Filling forms from a profile, on the rule that an empty field beats a wrong one",
+		summary:
+			"A Chrome extension that fills application forms, administrative sign-ups and Google Forms from a profile kept only in the browser. It never submits anything: the user checks and sends. Built for my own applications, currently at version 0.4.",
+		problem:
+			"Every application asks for the same name, date of birth, school and motivation paragraph, in a different layout each time. Browser autofill only knows a handful of fields, and a tool that guesses wrong is worse than none: it puts your details in the emergency-contact box, or ticks a box you never read.",
+		approach:
+			"For each field, the extension reads the text that describes it (label, ARIA attributes, placeholder, the Google Forms question title), normalises it and matches it against French and English keywords. Guards refuse what it should not touch: fields about another person, open questions, honeypot fields, and any value the profile does not hold. Radio buttons, checkboxes and dropdowns are chosen through known synonyms and verified after selection. Several profiles, reusable long answers inserted from the context menu, and suggestions learned from what the user types themselves, which are proposed and never saved without approval. Data stays in chrome.storage.local; nothing goes to a server.",
+		result:
+			"A working Manifest V3 extension with a test suite that fills local test pages in headless Chrome and checks every field against its expected value, run on each push by GitHub Actions. Known limits are written down: grids, linear scales, file questions and forms embedded from another site are left alone.",
+		category: "Automation",
+		status: "in-progress",
+		period: "2026 — present",
+		technologies: ["JavaScript", "Chrome Extensions (Manifest V3)", "chrome.storage", "Puppeteer", "GitHub Actions"],
+		githubUrl: "https://github.com/mentalist011101/autoremplir",
+	},
+	{
 		id: "ecommerce-bigquery",
 		demo: false,
 		featured: true,
